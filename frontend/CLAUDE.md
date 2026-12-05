@@ -1,0 +1,80 @@
+@AGENTS.md
+
+# FastAPI Blog — frontend
+
+Next.js app for the FastAPI API in `../backend`. Read the bundled Next.js docs before using an API you're unsure of (see AGENTS.md above): this is Next 16.5 with `cacheComponents` on.
+
+## The backend is a work in progress — and not yours to edit
+
+The owner is building `../backend` by hand to learn FastAPI. **Never edit files in `../backend`**, even to fix an obvious bug. When the frontend needs a backend change, stop and tell the owner exactly what to change (file, function, why). Reading backend files is fine and expected.
+
+The backend will keep changing (auth is coming next, then more features), so:
+
+- **The backend is the source of truth.** Before building against an endpoint, read `../backend/main.py` and `../backend/schemas.py` and confirm the routes, payloads and response shapes. Don't trust the existing frontend code or these notes over the actual Python.
+- **Keep entities in sync.** Each interface in `src/lib/entities/` mirrors a Pydantic schema (named in its doc comment). When a schema changes, update the interface first, then fix whatever `tsc` reports.
+- **Note mismatches instead of working around them.** If an endpoint is missing, broken or shaped awkwardly, tell the owner what to change. Don't add client-side workarounds that hide the problem.
+
+Known backend state (verify, it may have changed): there's no auth; `PostCreate.user_id` is temporary; there are no update/delete endpoints; CORS, the `/media` and `/static` mounts, and the `get_user_posts` `.all()` bug were left for the owner to fix.
+
+## Commands
+
+```sh
+npm run dev        # http://localhost:3000
+npm run lint
+npx tsc --noEmit
+npm run build      # catches Suspense/prerender errors that dev doesn't
+```
+
+Backend for testing: `cd ../backend && uv run fastapi dev main.py` (port 8000). Don't write test data to the owner's `blog.db`. Test against a copy.
+
+## Stack
+
+TanStack Query (client-side fetching) · axios · react-hook-form + Zod · Tailwind v4 + shadcn/ui (radix, nova preset) · next-themes · sonner. The API URL comes from `NEXT_PUBLIC_API_URL` in `.env.local`.
+
+## Structure
+
+```
+src/
+├─ app/                 routes only: thin server components
+├─ features/<name>/     posts, users, and future features (e.g. auth)
+│  ├─ api.ts            typed axios calls, one function per endpoint
+│  ├─ hooks.ts          query-key factory + useQuery/useMutation hooks
+│  ├─ schemas.ts        Zod form schemas mirroring backend limits
+│  ├─ utils.ts          feature-specific helpers (optional)
+│  └─ components/
+├─ components/ui/       shadcn-generated: add via `npx shadcn@latest add`, edit sparingly
+├─ components/layout/   app shell, PageHeader, EmptyState, ErrorState
+└─ lib/
+   ├─ entities/         hand-written interfaces, one file per entity (closely related ones share)
+   ├─ api-client.ts     axios instance + interceptor normalising errors to ApiError
+   ├─ query-client.ts   QueryClient defaults + `Register` typing errors as ApiError
+   └─ utils.ts          cn, formatDate/parseApiDate, parseId
+```
+
+A new backend resource becomes a new `features/<name>/` folder plus an entity file. Features may import each other's hooks and keys (e.g. posts invalidates `userKeys`).
+
+## Patterns
+
+- **Layering:** component → feature hook → feature `api.ts` → `apiClient`. Components never import axios or call `api.ts` directly.
+- **Types:** use `interface`s in `lib/entities`, not generated types. Don't add OpenAPI codegen.
+- **Pages and Suspense (required by cacheComponents):** pages in `app/` are server components that wrap a client feature component in `<Suspense fallback={<…Skeleton />}>`. Read dynamic params with `params.then(({ id }) => …)` inside the boundary, validate with `parseId`, and call `notFound()` on bad input. Any client component that runs a query on first render must be inside a Suspense boundary, or `npm run build` fails.
+- **Query states:** client components that fetch handle `isPending` (skeleton), `error` (ErrorState with `refetch`; `error.status === 404` → EmptyState), and empty data (EmptyState with an action), in that order.
+- **Query keys:** each feature exports a key factory (`postKeys`, `userKeys`). Mutations `setQueryData` the new entity and invalidate the affected lists, then the component navigates and toasts.
+- **Errors:** every rejected request is an `ApiError` `{ status, message, fieldErrors }`. `status: null` means the API couldn't be reached. Note that a backend 500 with no CORS headers also shows up this way.
+- **Forms:** shadcn `Field` + RHF `Controller` + `zodResolver` (there's no shadcn `Form` component). Map `error.fieldErrors` (422) and known 400 `detail` strings onto fields with `form.setError`, and fall back to `toast.error`.
+- **Dates:** the API's SQLite timestamps have no timezone. Always go through `parseApiDate`/`formatDate`.
+- **Page titles:** for client-loaded data, render `<title>` inside the component (React hoists it). Static pages use `metadata`.
+- **Naming:** kebab-case files, PascalCase components, named exports (except Next's default-export route files).
+
+## Auth (coming)
+
+When the owner adds auth to the backend, read the actual implementation first (token vs cookie, endpoints), then:
+
+- Add `features/auth/` (api, hooks such as `useCurrentUser`/`useLogin`, a login form) and entity types.
+- Attach credentials in `lib/api-client.ts` (request interceptor or `withCredentials`). Handle 401 there, in one place.
+- Replace the author `Select` in `features/posts/components/post-form.tsx` with the signed-in user. It's isolated in the `PostForm` wrapper for exactly this.
+- Decide protected-route handling with the owner (check the Next 16 docs on proxy/middleware and auth with Cache Components first).
+
+## Design
+
+Clean editorial look: a single `max-w-2xl` column (`Container` in the root layout), Newsreader serif for headings and article text (`font-heading`, `font-serif`), Inter for UI, a neutral palette with one terracotta accent (`text-brand`, the `--brand` CSS variable), full dark mode. Use shadcn components and semantic tokens (`text-muted-foreground`, `bg-muted`) rather than raw colours.

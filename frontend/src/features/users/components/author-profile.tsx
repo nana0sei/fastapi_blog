@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+
+import { EmptyState } from "@/components/layout/empty-state";
+import { ErrorState } from "@/components/layout/error-state";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PostList, PostListSkeleton } from "@/features/posts/components/post-list";
+import type { User } from "@/lib/entities/user";
+
+import { useUser, useUserPosts } from "../hooks";
+import { UserAvatar } from "./user-avatar";
+
+export function AuthorProfile({ id }: { id: number }) {
+  const { data: user, isPending, error, refetch } = useUser(id);
+
+  if (isPending) return <AuthorProfileSkeleton />;
+
+  if (error?.status === 404) {
+    return (
+      <EmptyState
+        title="Author not found"
+        description="There's no author with that id."
+        action={
+          <Button asChild variant="outline">
+            <Link href="/users">See all authors</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        title="Couldn't load this author"
+        message={error.message}
+        onRetry={() => refetch()}
+      />
+    );
+  }
+
+  return (
+    <div>
+      <title>{`${user.username} · FastAPI Blog`}</title>
+      <AuthorHeader user={user} />
+      <Separator className="my-10" />
+      <h2 className="mb-6 text-sm font-medium tracking-wide text-muted-foreground uppercase">
+        Posts by {user.username}
+      </h2>
+      <AuthorPosts user={user} />
+    </div>
+  );
+}
+
+function AuthorHeader({ user }: { user: User }) {
+  return (
+    <header className="flex items-center gap-5">
+      <UserAvatar user={user} className="size-20 text-2xl" />
+      <div className="min-w-0">
+        <h1 className="font-heading text-4xl font-semibold tracking-tight">
+          {user.username}
+        </h1>
+        <p className="mt-1 truncate text-muted-foreground">{user.email}</p>
+      </div>
+    </header>
+  );
+}
+
+/** Loaded separately so the profile still renders if the posts call fails */
+function AuthorPosts({ user }: { user: User }) {
+  const { data: posts, isPending, error, refetch } = useUserPosts(user.id);
+
+  if (isPending) return <PostListSkeleton count={2} />;
+
+  if (error) {
+    return (
+      <ErrorState
+        title="Couldn't load posts"
+        message={error.message}
+        onRetry={() => refetch()}
+      />
+    );
+  }
+
+  if (posts.length === 0) {
+    return (
+      <EmptyState
+        title="No posts yet"
+        description={`${user.username} hasn't published anything.`}
+        action={
+          <Button asChild>
+            <Link href={`/posts/new?author=${user.id}`}>
+              Write as {user.username}
+            </Link>
+          </Button>
+        }
+      />
+    );
+  }
+
+  return <PostList posts={posts} showAuthor={false} />;
+}
+
+function AuthorProfileSkeleton() {
+  return (
+    <div aria-busy>
+      <div className="flex items-center gap-5">
+        <Skeleton className="size-20 rounded-full" />
+        <div className="space-y-2">
+          <Skeleton className="h-9 w-48" />
+          <Skeleton className="h-4 w-56" />
+        </div>
+      </div>
+      <Separator className="my-10" />
+      <PostListSkeleton count={2} />
+    </div>
+  );
+}

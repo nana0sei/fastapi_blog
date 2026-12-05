@@ -1,0 +1,20 @@
+import type { User } from "./user";
+
+/** Mirrors `PostResponse` in schemas.py */
+export interface Post {
+  id: number;
+  title: string;
+  content: string;
+  user_id: number;
+  /** ISO 8601 datetime string */
+  date_posted: string;
+  author: User;
+}
+
+/** Mirrors `PostCreate` in schemas.py */
+export interface PostCreate {
+  title: string;
+  content: string;
+  /** Temporary on the backend until auth exists */
+  user_id: number;
+}

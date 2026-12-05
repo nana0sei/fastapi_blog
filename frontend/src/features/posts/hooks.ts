@@ -1,0 +1,41 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { userKeys } from "@/features/users/hooks";
+
+import { createPost, getPost, getPosts } from "./api";
+import { sortNewestFirst } from "./utils";
+
+export const postKeys = {
+  all: ["posts"] as const,
+  list: () => [...postKeys.all, "list"] as const,
+  detail: (id: number) => [...postKeys.all, "detail", id] as const,
+};
+
+export function usePosts() {
+  return useQuery({
+    queryKey: postKeys.list(),
+    queryFn: getPosts,
+    select: sortNewestFirst,
+  });
+}
+
+export function usePost(id: number) {
+  return useQuery({ queryKey: postKeys.detail(id), queryFn: () => getPost(id) });
+}
+
+export function useCreatePost() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createPost,
+    onSuccess: (post) => {
+      queryClient.setQueryData(postKeys.detail(post.id), post);
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: postKeys.list() }),
+        queryClient.invalidateQueries({ queryKey: userKeys.posts(post.user_id) }),
+      ]);
+    },
+  });
+}
