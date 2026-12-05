@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** Mirrors `PostCreate` limits in schemas.py */
-export const createPostSchema = z.object({
+/** Mirrors `PostCreate` limits in schemas.py (used for both create and PUT) */
+export const postFormSchema = z.object({
   title: z
     .string()
     .trim()
@@ -12,4 +12,4 @@ export const createPostSchema = z.object({
   user_id: z.string().min(1, "Choose who is writing this post."),
 });
 
-export type CreatePostValues = z.infer<typeof createPostSchema>;
+export type PostFormValues = z.infer<typeof postFormSchema>;

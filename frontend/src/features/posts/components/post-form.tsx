@@ -28,18 +28,28 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useUsers } from "@/features/users/hooks";
+import type { ApiError } from "@/lib/entities/api-error";
+import type { Post } from "@/lib/entities/post";
 import type { User } from "@/lib/entities/user";
 
-import { useCreatePost } from "../hooks";
-import { createPostSchema, type CreatePostValues } from "../schemas";
+import { useCreatePost, useReplacePost } from "../hooks";
+import { postFormSchema, type PostFormValues } from "../schemas";
 
 const FIELDS = ["title", "content", "user_id"] as const;
 
 /**
+ * Creates a post, or replaces `post` (PUT) when one is given.
+ *
  * Picks an author from a list because the API has no auth yet.
  * Once it does, drop this wrapper and use the signed-in user's id.
  */
-export function PostForm({ defaultAuthorId }: { defaultAuthorId?: string }) {
+export function PostForm({
+  defaultAuthorId,
+  post,
+}: {
+  defaultAuthorId?: string;
+  post?: Post;
+}) {
   const { data: users, isPending, error, refetch } = useUsers();
 
   if (isPending) return <PostFormSkeleton />;
@@ -68,53 +78,68 @@ export function PostForm({ defaultAuthorId }: { defaultAuthorId?: string }) {
     );
   }
 
-  const validDefault = users.some((u) => String(u.id) === defaultAuthorId)
-    ? defaultAuthorId
+  const authorId = post ? String(post.user_id) : defaultAuthorId;
+  const validDefault = users.some((u) => String(u.id) === authorId)
+    ? authorId
     : undefined;
 
-  return <PostFormFields users={users} defaultAuthorId={validDefault} />;
+  return (
+    <PostFormFields users={users} defaultAuthorId={validDefault} post={post} />
+  );
 }
 
 function PostFormFields({
   users,
   defaultAuthorId = "",
+  post,
 }: {
   users: User[];
   defaultAuthorId?: string;
+  post?: Post;
 }) {
   const router = useRouter();
   const startProgress = useProgress();
   const createPost = useCreatePost();
+  const replacePost = useReplacePost();
+  const isPending = createPost.isPending || replacePost.isPending;
 
-  const form = useForm<CreatePostValues>({
-    resolver: zodResolver(createPostSchema),
-    defaultValues: { title: "", content: "", user_id: defaultAuthorId },
+  const form = useForm<PostFormValues>({
+    resolver: zodResolver(postFormSchema),
+    defaultValues: {
+      title: post?.title ?? "",
+      content: post?.content ?? "",
+      user_id: defaultAuthorId,
+    },
   });
 
-  function onSubmit(values: CreatePostValues) {
-    createPost.mutate(
-      { ...values, user_id: Number(values.user_id) },
-      {
-        onSuccess: (post) => {
-          toast.success("Post published");
-          startTransition(() => {
-            startProgress();
-            router.push(`/posts/${post.id}`);
-          });
-        },
-        onError: (error) => {
-          let mapped = false;
-          for (const name of FIELDS) {
-            const message = error.fieldErrors[name];
-            if (message) {
-              form.setError(name, { message });
-              mapped = true;
-            }
-          }
-          if (!mapped) toast.error(error.message);
-        },
+  function onSubmit(values: PostFormValues) {
+    const payload = { ...values, user_id: Number(values.user_id) };
+    const callbacks = {
+      onSuccess: (saved: Post) => {
+        toast.success(post ? "Changes saved" : "Post published");
+        startTransition(() => {
+          startProgress();
+          router.push(`/posts/${saved.id}`);
+        });
       },
-    );
+      onError: (error: ApiError) => {
+        let mapped = false;
+        for (const name of FIELDS) {
+          const message = error.fieldErrors[name];
+          if (message) {
+            form.setError(name, { message });
+            mapped = true;
+          }
+        }
+        if (!mapped) toast.error(error.message);
+      },
+    };
+
+    if (post) {
+      replacePost.mutate({ id: post.id, payload }, callbacks);
+    } else {
+      createPost.mutate(payload, callbacks);
+    }
   }
 
   return (
@@ -187,8 +212,19 @@ function PostFormFields({
           )}
         />
         <Field orientation="horizontal" className="justify-end">
-          <Button type="submit" size="lg" disabled={createPost.isPending}>
-            {createPost.isPending ? "Publishing…" : "Publish"}
+          {post && (
+            <Button asChild size="lg" variant="ghost">
+              <Link href={`/posts/${post.id}`}>Cancel</Link>
+            </Button>
+          )}
+          <Button type="submit" size="lg" disabled={isPending}>
+            {post
+              ? isPending
+                ? "Saving…"
+                : "Save changes"
+              : isPending
+                ? "Publishing…"
+                : "Publish"}
           </Button>
         </Field>
       </FieldGroup>

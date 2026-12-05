@@ -15,3 +15,14 @@ export async function createPost(payload: PostCreate) {
   const { data } = await apiClient.post<Post>("/posts", payload);
   return data;
 }
+
+export async function replacePost({
+  id,
+  payload,
+}: {
+  id: number;
+  payload: PostCreate;
+}) {
+  const { data } = await apiClient.put<Post>(`/posts/${id}`, payload);
+  return data;
+}

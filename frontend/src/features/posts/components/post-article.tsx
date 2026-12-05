@@ -1,7 +1,8 @@
 import { Link } from "react-transition-progress/next";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, PencilIcon } from "lucide-react";
 
 import { MarkdownContent } from "@/components/markdown/markdown-content";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthorByline } from "@/features/users/components/author-byline";
@@ -29,12 +30,18 @@ export function PostArticle({ post }: { post: Post }) {
         <h1 className="font-heading text-4xl leading-tight font-semibold tracking-tight text-balance md:text-5xl">
           {post.title}
         </h1>
-        <div className="mt-6">
+        <div className="mt-6 flex items-center justify-between gap-4">
           <AuthorByline
             author={post.author}
             date={post.date_posted}
             size="default"
           />
+          <Button asChild variant="ghost" size="sm">
+            <Link href={`/posts/${post.id}/edit`}>
+              <PencilIcon />
+              Edit
+            </Link>
+          </Button>
         </div>
       </header>
       <Separator className="my-10" />
