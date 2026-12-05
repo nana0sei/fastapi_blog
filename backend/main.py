@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import FastAPI, Request, HTTPException, status, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,6 +15,17 @@ from schemas import PostResponse, PostCreate, UserResponse, UserCreate
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
+origins = [
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
+  ]
+app.add_middleware(
+      CORSMiddleware,
+      allow_origins=origins,
+      allow_credentials=True,
+      allow_methods=["*"],
+      allow_headers=["*"],
+  )
 templates = Jinja2Templates(directory="templates")
 
 
@@ -94,7 +106,7 @@ def get_user_posts(id: int, db: Annotated[Session, Depends(get_db)]):
 
     result = db.execute(select(models.Post).where(
         models.Post.user_id == id))
-    posts = result.scalars().all
+    posts = result.scalars().all()
 
     return posts
 
