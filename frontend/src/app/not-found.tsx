@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-transition-progress/next";
 
 import { EmptyState } from "@/components/layout/empty-state";
 import { Button } from "@/components/ui/button";

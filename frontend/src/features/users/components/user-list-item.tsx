@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-transition-progress/next";
 import { ChevronRightIcon } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";

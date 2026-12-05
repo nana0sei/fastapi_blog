@@ -1,6 +1,7 @@
-import Link from "next/link";
+import { Link } from "react-transition-progress/next";
 import { ArrowLeftIcon } from "lucide-react";
 
+import { MarkdownContent } from "@/components/markdown/markdown-content";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthorByline } from "@/features/users/components/author-byline";
@@ -37,10 +38,7 @@ export function PostArticle({ post }: { post: Post }) {
         </div>
       </header>
       <Separator className="my-10" />
-      {/* Content is plain text, so keep the author's line breaks */}
-      <div className="font-serif text-xl leading-relaxed whitespace-pre-wrap">
-        {post.content}
-      </div>
+      <MarkdownContent source={post.content} />
     </article>
   );
 }

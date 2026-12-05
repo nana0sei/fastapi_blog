@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "react-transition-progress/next";
 import { PlusIcon } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";

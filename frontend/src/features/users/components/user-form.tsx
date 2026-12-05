@@ -1,8 +1,10 @@
 "use client";
 
+import { startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
+import { useProgress } from "react-transition-progress";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +24,7 @@ const FIELDS = ["username", "email"] as const;
 
 export function UserForm() {
   const router = useRouter();
+  const startProgress = useProgress();
   const createUser = useCreateUser();
 
   const form = useForm<CreateUserValues>({
@@ -33,7 +36,10 @@ export function UserForm() {
     createUser.mutate(values, {
       onSuccess: (user) => {
         toast.success(`Welcome aboard, ${user.username}!`);
-        router.push(`/users/${user.id}`);
+        startTransition(() => {
+          startProgress();
+          router.push(`/users/${user.id}`);
+        });
       },
       onError: (error) => {
         // 422: per-field messages from Pydantic

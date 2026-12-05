@@ -1,17 +1,19 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "react-transition-progress/next";
+import { startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
+import { useProgress } from "react-transition-progress";
 import { toast } from "sonner";
 
+import { MarkdownEditor } from "@/components/markdown/markdown-editor";
 import { EmptyState } from "@/components/layout/empty-state";
 import { ErrorState } from "@/components/layout/error-state";
 import { Button } from "@/components/ui/button";
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -25,7 +27,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { useUsers } from "@/features/users/hooks";
 import type { User } from "@/lib/entities/user";
 
@@ -82,6 +83,7 @@ function PostFormFields({
   defaultAuthorId?: string;
 }) {
   const router = useRouter();
+  const startProgress = useProgress();
   const createPost = useCreatePost();
 
   const form = useForm<CreatePostValues>({
@@ -95,7 +97,10 @@ function PostFormFields({
       {
         onSuccess: (post) => {
           toast.success("Post published");
-          router.push(`/posts/${post.id}`);
+          startTransition(() => {
+            startProgress();
+            router.push(`/posts/${post.id}`);
+          });
         },
         onError: (error) => {
           let mapped = false;
@@ -169,16 +174,14 @@ function PostFormFields({
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="post-content">Story</FieldLabel>
-              <Textarea
-                {...field}
+              <MarkdownEditor
                 id="post-content"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
                 placeholder="Tell your story…"
-                className="min-h-72 font-serif text-lg leading-relaxed md:text-lg"
-                aria-invalid={fieldState.invalid}
+                invalid={fieldState.invalid}
               />
-              <FieldDescription>
-                Plain text. Line breaks are kept.
-              </FieldDescription>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
@@ -196,7 +199,7 @@ function PostFormFields({
 export function PostFormSkeleton() {
   return (
     <div aria-busy className="space-y-7">
-      {["h-9 w-64", "h-12 w-full", "h-72 w-full"].map((size) => (
+      {["h-9 w-64", "h-12 w-full", "h-96 w-full"].map((size) => (
         <div key={size} className="space-y-3">
           <Skeleton className="h-4 w-16" />
           <Skeleton className={size} />

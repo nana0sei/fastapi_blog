@@ -64,6 +64,7 @@ A new backend resource becomes a new `features/<name>/` folder plus an entity fi
 - **Forms:** shadcn `Field` + RHF `Controller` + `zodResolver` (there's no shadcn `Form` component). Map `error.fieldErrors` (422) and known 400 `detail` strings onto fields with `form.setError`, and fall back to `toast.error`.
 - **Dates:** the API's SQLite timestamps have no timezone. Always go through `parseApiDate`/`formatDate`.
 - **Page titles:** for client-loaded data, render `<title>` inside the component (React hoists it). Static pages use `metadata`.
+- **Navigation:** import `Link` from `react-transition-progress/next`, not `next/link`, so the top progress bar shows. For programmatic navigation, wrap `router.push` in `startTransition(() => { startProgress(); router.push(…) })` with `useProgress()`.
 - **Naming:** kebab-case files, PascalCase components, named exports (except Next's default-export route files).
 
 ## Auth (coming)

@@ -1,9 +1,11 @@
-import Link from "next/link";
+import { Link } from "react-transition-progress/next";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthorByline } from "@/features/users/components/author-byline";
 import type { Post } from "@/lib/entities/post";
 import { formatDate } from "@/lib/utils";
+
+import { markdownToPlainText } from "../utils";
 
 export function PostListItem({
   post,
@@ -29,7 +31,7 @@ export function PostListItem({
           {post.title}
         </h2>
         <p className="mt-2 line-clamp-3 leading-relaxed text-muted-foreground">
-          {post.content}
+          {markdownToPlainText(post.content)}
         </p>
       </Link>
     </article>
