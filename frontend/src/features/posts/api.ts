@@ -26,3 +26,7 @@ export async function replacePost({
   const { data } = await apiClient.put<Post>(`/posts/${id}`, payload);
   return data;
 }
+
+export async function deletePost(id: number) {
+  await apiClient.delete(`/posts/${id}`);
+}

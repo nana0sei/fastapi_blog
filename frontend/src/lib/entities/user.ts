@@ -13,3 +13,10 @@ export interface UserCreate {
   username: string;
   email: string;
 }
+
+/** Mirrors `UserUpdate` in schemas.py: send only the fields that change */
+export interface UserUpdate {
+  username?: string;
+  email?: string;
+  img_file?: string;
+}

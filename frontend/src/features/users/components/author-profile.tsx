@@ -1,16 +1,21 @@
 "use client";
 
 import { Link } from "react-transition-progress/next";
+import { PencilIcon } from "lucide-react";
 
 import { EmptyState } from "@/components/layout/empty-state";
 import { ErrorState } from "@/components/layout/error-state";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PostList, PostListSkeleton } from "@/features/posts/components/post-list";
+import {
+  PostList,
+  PostListSkeleton,
+} from "@/features/posts/components/post-list";
 import type { User } from "@/lib/entities/user";
 
 import { useUser, useUserPosts } from "../hooks";
+import { DeleteUserButton } from "./delete-user-button";
 import { UserAvatar } from "./user-avatar";
 
 export function AuthorProfile({ id }: { id: number }) {
@@ -64,6 +69,15 @@ function AuthorHeader({ user }: { user: User }) {
           {user.username}
         </h1>
         <p className="mt-1 truncate text-muted-foreground">{user.email}</p>
+        <div className="mt-3 -ml-2.5 flex items-center gap-1">
+          <Button asChild variant="ghost" size="sm">
+            <Link href={`/users/${user.id}/edit`}>
+              <PencilIcon />
+              Edit
+            </Link>
+          </Button>
+          <DeleteUserButton user={user} />
+        </div>
       </div>
     </header>
   );

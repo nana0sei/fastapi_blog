@@ -10,6 +10,11 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     pass
 
+class UserUpdate(BaseModel):
+    username: str | None = Field(default=None, min_length=1, max_length=32)
+    email: EmailStr | None = Field(default=None, max_length=255)
+    img_file: str | None = Field(default=None, min_length=1, max_length=255)
+
 
 class UserResponse(UserBase):
     model_config = ConfigDict(from_attributes=True)
@@ -17,6 +22,8 @@ class UserResponse(UserBase):
     id: int
     img_file: str | None
     img_path: str
+
+
 
 
 class PostBase(BaseModel):

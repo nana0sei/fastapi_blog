@@ -14,7 +14,7 @@ The backend will keep changing (auth is coming next, then more features), so:
 - **Keep entities in sync.** Each interface in `src/lib/entities/` mirrors a Pydantic schema (named in its doc comment). When a schema changes, update the interface first, then fix whatever `tsc` reports.
 - **Note mismatches instead of working around them.** If an endpoint is missing, broken or shaped awkwardly, tell the owner what to change. Don't add client-side workarounds that hide the problem.
 
-Known backend state (verify, it may have changed): there's no auth; `PostCreate.user_id` is temporary; posts have a full-replace `PUT /api/posts/{id}` (body is `PostCreate`; `PostUpdate` exists in schemas.py but no PATCH route uses it yet); there are no delete endpoints; CORS, the `/media` and `/static` mounts, and the `get_user_posts` `.all()` bug were left for the owner to fix.
+Known backend state (verify, it may have changed): there's no auth; `PostCreate.user_id` is temporary; posts have a full-replace `PUT /api/posts/{id}` (body is `PostCreate`) and a `PATCH /api/posts/{id}` (body is `PostUpdate`, not used by the frontend yet); `DELETE /api/posts/{id}` and `DELETE /api/users/{id}` (204); `PATCH /api/users/{id}` (body is `UserUpdate`, all fields optional; the frontend sends only changed fields; there's also a full-replace `PUT` with `UserCreate` the frontend doesn't use); user detail is `/api/users/{id}` but user posts is still singular `/api/user/{id}/posts`; CORS, the `/media` and `/static` mounts, and the `get_user_posts` `.all()` bug were left for the owner to fix.
 
 ## Commands
 

@@ -8,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AuthorByline } from "@/features/users/components/author-byline";
 import type { Post } from "@/lib/entities/post";
 
+import { DeletePostButton } from "./delete-post-button";
+
 export function BackToPosts() {
   return (
     <Link
@@ -36,12 +38,15 @@ export function PostArticle({ post }: { post: Post }) {
             date={post.date_posted}
             size="default"
           />
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/posts/${post.id}/edit`}>
-              <PencilIcon />
-              Edit
-            </Link>
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button asChild variant="ghost" size="sm">
+              <Link href={`/posts/${post.id}/edit`}>
+                <PencilIcon />
+                Edit
+              </Link>
+            </Button>
+            <DeletePostButton post={post} />
+          </div>
         </div>
       </header>
       <Separator className="my-10" />
