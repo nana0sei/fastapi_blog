@@ -190,7 +190,7 @@ async def get_user_posts(id: int, db: Annotated[AsyncSession, Depends(get_db)]):
 
 @app.get("/api/posts", response_model=list[PostResponse])
 async def get_posts(db: Annotated[AsyncSession, Depends(get_db)]):
-    result = await db.execute(select(models.Post))
+    result = await db.execute(select(models.Post).options(selectinload(models.Post.author)))
     posts = result.scalars().all()
     return posts
 
