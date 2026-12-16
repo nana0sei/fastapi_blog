@@ -77,7 +77,7 @@ FastAPI issues a JWT (`POST /api/users/token`, OAuth2 form, email in `username`)
 - `apiClient` uses `baseURL: "/api/backend"`; on any 401 it sets `authKeys.me()` to `null`. Media URLs still go straight to FastAPI (`apiAssetUrl`).
 - `features/auth/`: `useCurrentUser` (`data` is `UserPrivate | null`), `useLogin`, `useLogout`, `LoginForm`, `UserMenu` (header).
 
-Still to do: replace the author `Select` in `features/posts/components/post-form.tsx` with the signed-in user once the backend takes the author from the token, and decide protected-route handling with the owner (UI currently hides edit/delete on others' profiles; that's not protection).
+Writing requires a session: `PostForm` uses `useCurrentUser`, shows a sign-in prompt (`/login?next=…`, which `LoginForm` only follows for same-site paths) when signed out, and only lets authors edit their own posts. It still sends `user_id: me.id` because `PostCreate` requires it. Drop that once the backend takes the author from the token. Edit/Delete on posts and profiles are hidden for non-owners. That's UI only; the backend doesn't enforce it yet.
 
 ## Design
 

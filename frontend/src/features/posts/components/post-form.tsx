@@ -20,83 +20,78 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useUsers } from "@/features/users/hooks";
+import { useCurrentUser } from "@/features/auth/hooks";
+import { UserAvatar } from "@/features/users/components/user-avatar";
 import type { ApiError } from "@/lib/entities/api-error";
 import type { Post } from "@/lib/entities/post";
-import type { User } from "@/lib/entities/user";
+import type { UserPrivate } from "@/lib/entities/user";
 
 import { useCreatePost, useReplacePost } from "../hooks";
 import { postFormSchema, type PostFormValues } from "../schemas";
 
-const FIELDS = ["title", "content", "user_id"] as const;
+const FIELDS = ["title", "content"] as const;
 
 /**
- * Creates a post, or replaces `post` (PUT) when one is given.
+ * Creates a post as the signed-in user, or replaces `post` (PUT) when it's theirs.
  *
- * Picks an author from a list because the API has no auth yet.
- * Once it does, drop this wrapper and use the signed-in user's id.
+ * The API still takes `user_id` in the body, so we send the signed-in user's
+ * id. Once the backend reads the author from the token, drop it from the payload.
  */
-export function PostForm({
-  defaultAuthorId,
-  post,
-}: {
-  defaultAuthorId?: string;
-  post?: Post;
-}) {
-  const { data: users, isPending, error, refetch } = useUsers();
+export function PostForm({ post }: { post?: Post }) {
+  const { data: me, isPending, error, refetch } = useCurrentUser();
 
   if (isPending) return <PostFormSkeleton />;
 
   if (error) {
     return (
       <ErrorState
-        title="Couldn't load authors"
+        title="Couldn't check your session"
         message={error.message}
         onRetry={() => refetch()}
       />
     );
   }
 
-  if (users.length === 0) {
+  if (!me) {
+    const next = post ? `/posts/${post.id}/edit` : "/posts/new";
     return (
       <EmptyState
-        title="You need an author first"
-        description="Posts belong to an author. Create one, then come back to write."
+        title={post ? "Sign in to edit this post" : "Sign in to write a post"}
+        description="You need an account to publish on the blog."
         action={
-          <Button asChild>
-            <Link href="/users/new">Add an author</Link>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button asChild>
+              <Link href={`/login?next=${encodeURIComponent(next)}`}>
+                Sign in
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/users/new">Create an account</Link>
+            </Button>
+          </div>
+        }
+      />
+    );
+  }
+
+  if (post && post.user_id !== me.id) {
+    return (
+      <EmptyState
+        title="You can only edit your own posts"
+        description={`This post belongs to ${post.author.username}.`}
+        action={
+          <Button asChild variant="outline">
+            <Link href={`/posts/${post.id}`}>Back to the post</Link>
           </Button>
         }
       />
     );
   }
 
-  const authorId = post ? String(post.user_id) : defaultAuthorId;
-  const validDefault = users.some((u) => String(u.id) === authorId)
-    ? authorId
-    : undefined;
-
-  return (
-    <PostFormFields users={users} defaultAuthorId={validDefault} post={post} />
-  );
+  return <PostFormFields me={me} post={post} />;
 }
 
-function PostFormFields({
-  users,
-  defaultAuthorId = "",
-  post,
-}: {
-  users: User[];
-  defaultAuthorId?: string;
-  post?: Post;
-}) {
+function PostFormFields({ me, post }: { me: UserPrivate; post?: Post }) {
   const router = useRouter();
   const startProgress = useProgress();
   const createPost = useCreatePost();
@@ -108,12 +103,11 @@ function PostFormFields({
     defaultValues: {
       title: post?.title ?? "",
       content: post?.content ?? "",
-      user_id: defaultAuthorId,
     },
   });
 
   function onSubmit(values: PostFormValues) {
-    const payload = { ...values, user_id: Number(values.user_id) };
+    const payload = { ...values, user_id: me.id };
     const callbacks = {
       onSuccess: (saved: Post) => {
         toast.success(post ? "Changes saved" : "Post published");
@@ -145,37 +139,13 @@ function PostFormFields({
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
       <FieldGroup>
-        <Controller
-          name="user_id"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="post-author">Author</FieldLabel>
-              <Select
-                name={field.name}
-                value={field.value}
-                onValueChange={field.onChange}
-              >
-                <SelectTrigger
-                  id="post-author"
-                  className="w-full sm:w-64"
-                  aria-invalid={fieldState.invalid}
-                  onBlur={field.onBlur}
-                >
-                  <SelectValue placeholder="Choose an author" />
-                </SelectTrigger>
-                <SelectContent>
-                  {users.map((user) => (
-                    <SelectItem key={user.id} value={String(user.id)}>
-                      {user.username}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
+        <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
+          <UserAvatar user={me} size="sm" />
+          <span>
+            Writing as{" "}
+            <span className="font-medium text-foreground">{me.username}</span>
+          </span>
+        </div>
         <Controller
           name="title"
           control={form.control}
@@ -235,7 +205,7 @@ function PostFormFields({
 export function PostFormSkeleton() {
   return (
     <div aria-busy className="space-y-7">
-      {["h-9 w-64", "h-12 w-full", "h-96 w-full"].map((size) => (
+      {["h-12 w-full", "h-96 w-full"].map((size) => (
         <div key={size} className="space-y-3">
           <Skeleton className="h-4 w-16" />
           <Skeleton className={size} />

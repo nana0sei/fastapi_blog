@@ -1,3 +1,5 @@
+"use client";
+
 import { Link } from "react-transition-progress/next";
 import { ArrowLeftIcon, PencilIcon } from "lucide-react";
 
@@ -5,6 +7,7 @@ import { MarkdownContent } from "@/components/markdown/markdown-content";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCurrentUser } from "@/features/auth/hooks";
 import { AuthorByline } from "@/features/users/components/author-byline";
 import type { Post } from "@/lib/entities/post";
 
@@ -38,20 +41,30 @@ export function PostArticle({ post }: { post: Post }) {
             date={post.date_posted}
             size="default"
           />
-          <div className="flex items-center gap-1">
-            <Button asChild variant="ghost" size="sm">
-              <Link href={`/posts/${post.id}/edit`}>
-                <PencilIcon />
-                Edit
-              </Link>
-            </Button>
-            <DeletePostButton post={post} />
-          </div>
+          <OwnerActions post={post} />
         </div>
       </header>
       <Separator className="my-10" />
       <MarkdownContent source={post.content} />
     </article>
+  );
+}
+
+/** Edit and delete, shown only to the post's author */
+function OwnerActions({ post }: { post: Post }) {
+  const { data: me } = useCurrentUser();
+  if (me?.id !== post.user_id) return null;
+
+  return (
+    <div className="flex items-center gap-1">
+      <Button asChild variant="ghost" size="sm">
+        <Link href={`/posts/${post.id}/edit`}>
+          <PencilIcon />
+          Edit
+        </Link>
+      </Button>
+      <DeletePostButton post={post} />
+    </div>
   );
 }
 

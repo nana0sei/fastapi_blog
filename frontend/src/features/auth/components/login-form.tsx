@@ -21,7 +21,12 @@ import { Input } from "@/components/ui/input";
 import { useLogin } from "../hooks";
 import { loginSchema, type LoginValues } from "../schemas";
 
-export function LoginForm() {
+/** Only same-site paths, so `?next=` can't send people elsewhere */
+function safeNext(next: string | undefined) {
+  return next && /^\/(?![/\\])/.test(next) ? next : "/";
+}
+
+export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
   const startProgress = useProgress();
   const login = useLogin();
@@ -37,7 +42,7 @@ export function LoginForm() {
         toast.success(`Welcome back, ${user.username}!`);
         startTransition(() => {
           startProgress();
-          router.push("/");
+          router.push(safeNext(next));
         });
       },
       onError: (error) => {

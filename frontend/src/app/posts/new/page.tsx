@@ -6,16 +6,12 @@ import { PostForm, PostFormSkeleton } from "@/features/posts/components/post-for
 
 export const metadata: Metadata = { title: "Write" };
 
-export default function NewPostPage({ searchParams }: PageProps<"/posts/new">) {
+export default function NewPostPage() {
   return (
     <>
       <PageHeader title="Write a story" />
       <Suspense fallback={<PostFormSkeleton />}>
-        {searchParams.then(({ author }) => (
-          <PostForm
-            defaultAuthorId={typeof author === "string" ? author : undefined}
-          />
-        ))}
+        <PostForm />
       </Suspense>
     </>
   );

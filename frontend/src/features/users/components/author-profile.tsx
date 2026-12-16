@@ -93,6 +93,7 @@ function AuthorHeader({ user }: { user: User }) {
 
 /** Loaded separately so the profile still renders if the posts call fails */
 function AuthorPosts({ user }: { user: User }) {
+  const { data: me } = useCurrentUser();
   const { data: posts, isPending, error, refetch } = useUserPosts(user.id);
 
   if (isPending) return <PostListSkeleton count={2} />;
@@ -113,11 +114,11 @@ function AuthorPosts({ user }: { user: User }) {
         title="No posts yet"
         description={`${user.username} hasn't published anything.`}
         action={
-          <Button asChild>
-            <Link href={`/posts/new?author=${user.id}`}>
-              Write as {user.username}
-            </Link>
-          </Button>
+          me?.id === user.id && (
+            <Button asChild>
+              <Link href="/posts/new">Write your first post</Link>
+            </Button>
+          )
         }
       />
     );
