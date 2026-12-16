@@ -9,7 +9,7 @@ import { parseId } from "@/lib/utils";
 export default function EditUserPage({ params }: PageProps<"/users/[id]/edit">) {
   return (
     <>
-      <PageHeader title="Edit author" />
+      <PageHeader title="Edit profile" />
       <Suspense fallback={<UserFormSkeleton />}>
         {params.then(({ id }) => {
           const userId = parseId(id);

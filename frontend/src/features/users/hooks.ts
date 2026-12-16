@@ -2,7 +2,10 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { logout } from "@/features/auth/api";
+import { authKeys } from "@/features/auth/keys";
 import { postKeys } from "@/features/posts/hooks";
+import type { UserPrivate } from "@/lib/entities/user";
 import { sortNewestFirst } from "@/features/posts/utils";
 
 import {
@@ -59,6 +62,9 @@ export function useUpdateUser() {
     mutationFn: updateUser,
     onSuccess: (user) => {
       queryClient.setQueryData(userKeys.detail(user.id), user);
+      queryClient.setQueryData<UserPrivate | null>(authKeys.me(), (me) =>
+        me?.id === user.id ? user : me,
+      );
       // Posts embed their author, so every cached post may be stale
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: userKeys.list() }),
@@ -74,7 +80,13 @@ export function useDeleteUser() {
 
   return useMutation({
     mutationFn: deleteUser,
-    onSuccess: (_, id) => {
+    onSuccess: async (_, id) => {
+      // Deleted your own account: end the session too
+      const me = queryClient.getQueryData<UserPrivate | null>(authKeys.me());
+      if (me?.id === id) {
+        await logout();
+        queryClient.setQueryData(authKeys.me(), null);
+      }
       // Also drops the user's posts query, which sits under the detail key
       queryClient.removeQueries({ queryKey: userKeys.detail(id) });
       // Their posts go with them

@@ -1,4 +1,4 @@
-from schemas import PostResponse, PostCreate, UserResponse, UserCreate, PostUpdate, UserUpdate
+from schemas import PostResponse, PostCreate, UserPublic, UserCreate, PostUpdate, UserUpdate
 from database import Base, get_db, engine
 import models
 from typing import Annotated

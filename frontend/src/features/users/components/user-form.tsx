@@ -19,40 +19,68 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ApiError } from "@/lib/entities/api-error";
-import type { User } from "@/lib/entities/user";
+import { useLogin } from "@/features/auth/hooks";
+import type { UserPrivate } from "@/lib/entities/user";
 
 import { useCreateUser, useUpdateUser } from "../hooks";
-import { createUserSchema, type CreateUserValues } from "../schemas";
+import {
+  createUserSchema,
+  editUserSchema,
+  type UserFormValues,
+} from "../schemas";
 
-const FIELDS = ["username", "email"] as const;
+const FIELDS = ["username", "email", "password"] as const;
+/** What a PATCH may change */
+const EDITABLE = ["username", "email"] as const;
 
-/** Creates an author, or patches `user` (PATCH, changed fields only) when one is given */
-export function UserForm({ user }: { user?: User }) {
+/** Signs up (then signs in), or patches your own `user` (PATCH, changed fields only) */
+export function UserForm({ user }: { user?: UserPrivate }) {
   const router = useRouter();
   const startProgress = useProgress();
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
-  const isPending = createUser.isPending || updateUser.isPending;
+  const login = useLogin();
+  const isPending =
+    createUser.isPending || updateUser.isPending || login.isPending;
 
-  const form = useForm<CreateUserValues>({
-    resolver: zodResolver(createUserSchema),
-    defaultValues: { username: user?.username ?? "", email: user?.email ?? "" },
+  const form = useForm<UserFormValues>({
+    resolver: zodResolver(user ? editUserSchema : createUserSchema),
+    defaultValues: {
+      username: user?.username ?? "",
+      email: user?.email ?? "",
+      password: "",
+    },
   });
 
-  function goToProfile(id: number) {
+  function navigate(href: string) {
     startTransition(() => {
       startProgress();
-      router.push(`/users/${id}`);
+      router.push(href);
     });
   }
 
-  function onSubmit(values: CreateUserValues) {
+  function onSubmit(values: UserFormValues) {
     const callbacks = {
-      onSuccess: (saved: User) => {
-        toast.success(
-          user ? "Profile updated" : `Welcome aboard, ${saved.username}!`,
+      onSuccess: (saved: UserPrivate) => {
+        if (user) {
+          toast.success("Profile updated");
+          navigate(`/users/${saved.id}`);
+          return;
+        }
+        // New account: sign straight in with the same credentials
+        login.mutate(
+          { email: values.email, password: values.password },
+          {
+            onSuccess: () => {
+              toast.success(`Welcome aboard, ${saved.username}!`);
+              navigate(`/users/${saved.id}`);
+            },
+            onError: () => {
+              toast.success("Account created. Please sign in.");
+              navigate("/login");
+            },
+          },
         );
-        goToProfile(saved.id);
       },
       onError: (error: ApiError) => {
         // 422: per-field messages from Pydantic
@@ -85,14 +113,14 @@ export function UserForm({ user }: { user?: User }) {
     if (user) {
       const { dirtyFields } = form.formState;
       const payload = Object.fromEntries(
-        FIELDS.filter((name) => dirtyFields[name]).map((name) => [
+        EDITABLE.filter((name) => dirtyFields[name]).map((name) => [
           name,
           values[name],
         ]),
       );
       // Nothing changed: skip the request
       if (Object.keys(payload).length === 0) {
-        goToProfile(user.id);
+        navigate(`/users/${user.id}`);
         return;
       }
       updateUser.mutate({ id: user.id, payload }, callbacks);
@@ -140,6 +168,28 @@ export function UserForm({ user }: { user?: User }) {
             </Field>
           )}
         />
+        {!user && (
+          <Controller
+            name="password"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="user-password">Password</FieldLabel>
+                <Input
+                  {...field}
+                  id="user-password"
+                  type="password"
+                  autoComplete="new-password"
+                  aria-invalid={fieldState.invalid}
+                />
+                <FieldDescription>At least 8 characters.</FieldDescription>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        )}
         <Field orientation="horizontal" className="justify-end">
           {user && (
             <Button asChild size="lg" variant="ghost">
@@ -153,7 +203,7 @@ export function UserForm({ user }: { user?: User }) {
                 : "Save changes"
               : isPending
                 ? "Creating…"
-                : "Create author"}
+                : "Create account"}
           </Button>
         </Field>
       </FieldGroup>

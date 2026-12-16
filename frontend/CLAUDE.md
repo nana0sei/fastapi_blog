@@ -14,7 +14,7 @@ The backend will keep changing (auth is coming next, then more features), so:
 - **Keep entities in sync.** Each interface in `src/lib/entities/` mirrors a Pydantic schema (named in its doc comment). When a schema changes, update the interface first, then fix whatever `tsc` reports.
 - **Note mismatches instead of working around them.** If an endpoint is missing, broken or shaped awkwardly, tell the owner what to change. Don't add client-side workarounds that hide the problem.
 
-Known backend state (verify, it may have changed): there's no auth; `PostCreate.user_id` is temporary; posts have a full-replace `PUT /api/posts/{id}` (body is `PostCreate`) and a `PATCH /api/posts/{id}` (body is `PostUpdate`, not used by the frontend yet); `DELETE /api/posts/{id}` and `DELETE /api/users/{id}` (204); `PATCH /api/users/{id}` (body is `UserUpdate`, all fields optional; the frontend sends only changed fields; there's also a full-replace `PUT` with `UserCreate` the frontend doesn't use); user detail is `/api/users/{id}` but user posts is still singular `/api/user/{id}/posts`; CORS, the `/media` and `/static` mounts, and the `get_user_posts` `.all()` bug were left for the owner to fix.
+Known backend state (verify, it may have changed): JWT auth exists for users (`/token`, `/me`) but no route requires it yet; `PostCreate.user_id` is temporary; posts have a full-replace `PUT /api/posts/{id}` (body is `PostCreate`) and a `PATCH /api/posts/{id}` (body is `PostUpdate`, not used by the frontend yet); `DELETE /api/posts/{id}` and `DELETE /api/users/{id}` (204); `PATCH /api/users/{id}` (body is `UserUpdate`, all fields optional; the frontend sends only changed fields; there's also a full-replace `PUT` with `UserCreate` the frontend doesn't use); user posts is `/api/users/{id}/posts`; public user responses (`UserPublic`) have no email, only `UserPrivate` does; CORS, the `/media` and `/static` mounts, and the `get_user_posts` `.all()` bug were left for the owner to fix.
 
 ## Commands
 
@@ -67,14 +67,17 @@ A new backend resource becomes a new `features/<name>/` folder plus an entity fi
 - **Navigation:** import `Link` from `react-transition-progress/next`, not `next/link`, so the top progress bar shows. For programmatic navigation, wrap `router.push` in `startTransition(() => { startProgress(); router.push(…) })` with `useProgress()`.
 - **Naming:** kebab-case files, PascalCase components, named exports (except Next's default-export route files).
 
-## Auth (coming)
+## Auth (iron-session + Next.js proxy)
 
-When the owner adds auth to the backend, read the actual implementation first (token vs cookie, endpoints), then:
+FastAPI issues a JWT (`POST /api/users/token`, OAuth2 form, email in `username`) and reads it from `Authorization: Bearer`. The browser never holds the token:
 
-- Add `features/auth/` (api, hooks such as `useCurrentUser`/`useLogin`, a login form) and entity types.
-- Attach credentials in `lib/api-client.ts` (request interceptor or `withCredentials`). Handle 401 there, in one place.
-- Replace the author `Select` in `features/posts/components/post-form.tsx` with the signed-in user. It's isolated in the `PostForm` wrapper for exactly this.
-- Decide protected-route handling with the owner (check the Next 16 docs on proxy/middleware and auth with Cache Components first).
+- `lib/session.ts` (server-only): iron-session config. The sealed, httpOnly cookie stores `accessToken` + `expiresAt` (from the JWT's `exp`). Needs `SESSION_PASSWORD` (32+ chars) in `.env.local`.
+- `app/api/auth/login` exchanges credentials for a token, saves the session and returns `UserPrivate`; `app/api/auth/logout` destroys it.
+- `app/api/backend/[...path]` proxies to FastAPI `/api/*` and attaches the bearer token. A FastAPI 401 on a sent token destroys the session. If FastAPI is unreachable it returns 503 with `X-Backend-Unreachable: 1`, which `api-client.ts` maps back to `status: null`.
+- `apiClient` uses `baseURL: "/api/backend"`; on any 401 it sets `authKeys.me()` to `null`. Media URLs still go straight to FastAPI (`apiAssetUrl`).
+- `features/auth/`: `useCurrentUser` (`data` is `UserPrivate | null`), `useLogin`, `useLogout`, `LoginForm`, `UserMenu` (header).
+
+Still to do: replace the author `Select` in `features/posts/components/post-form.tsx` with the signed-in user once the backend takes the author from the token, and decide protected-route handling with the owner (UI currently hides edit/delete on others' profiles; that's not protection).
 
 ## Design
 

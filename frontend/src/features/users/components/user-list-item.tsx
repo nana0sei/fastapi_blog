@@ -18,7 +18,6 @@ export function UserListItem({ user }: { user: User }) {
           <p className="font-heading text-xl font-semibold group-hover:text-brand">
             {user.username}
           </p>
-          <p className="truncate text-sm text-muted-foreground">{user.email}</p>
         </div>
         <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
       </Link>

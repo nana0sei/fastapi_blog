@@ -1,0 +1,108 @@
+"use client";
+
+import { startTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Link } from "react-transition-progress/next";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { useProgress } from "react-transition-progress";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+
+import { useLogin } from "../hooks";
+import { loginSchema, type LoginValues } from "../schemas";
+
+export function LoginForm() {
+  const router = useRouter();
+  const startProgress = useProgress();
+  const login = useLogin();
+
+  const form = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  });
+
+  function onSubmit(values: LoginValues) {
+    login.mutate(values, {
+      onSuccess: (user) => {
+        toast.success(`Welcome back, ${user.username}!`);
+        startTransition(() => {
+          startProgress();
+          router.push("/");
+        });
+      },
+      onError: (error) => {
+        if (error.status === 401) {
+          // "Invalid email or password": don't hint which one was wrong
+          form.setError("password", { message: error.message });
+          form.resetField("password", { keepError: true });
+          form.setFocus("password");
+          return;
+        }
+        toast.error(error.message);
+      },
+    });
+  }
+
+  return (
+    <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+      <FieldGroup>
+        <Controller
+          name="email"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="login-email">Email</FieldLabel>
+              <Input
+                {...field}
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                autoFocus
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+        <Controller
+          name="password"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="login-password">Password</FieldLabel>
+              <Input
+                {...field}
+                id="login-password"
+                type="password"
+                autoComplete="current-password"
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+        <Field>
+          <Button type="submit" size="lg" disabled={login.isPending}>
+            {login.isPending ? "Signing in…" : "Sign in"}
+          </Button>
+          <FieldDescription className="text-center">
+            New here?{" "}
+            <Link href="/users/new" className="underline underline-offset-4">
+              Create an account
+            </Link>
+          </FieldDescription>
+        </Field>
+      </FieldGroup>
+    </form>
+  );
+}

@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/layout/error-state";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCurrentUser } from "@/features/auth/hooks";
 import {
   PostList,
   PostListSkeleton,
@@ -61,6 +62,9 @@ export function AuthorProfile({ id }: { id: number }) {
 }
 
 function AuthorHeader({ user }: { user: User }) {
+  const { data: me } = useCurrentUser();
+  const isSelf = me?.id === user.id;
+
   return (
     <header className="flex items-center gap-5">
       <UserAvatar user={user} className="size-20 text-2xl" />
@@ -68,16 +72,20 @@ function AuthorHeader({ user }: { user: User }) {
         <h1 className="font-heading text-4xl font-semibold tracking-tight">
           {user.username}
         </h1>
-        <p className="mt-1 truncate text-muted-foreground">{user.email}</p>
-        <div className="mt-3 -ml-2.5 flex items-center gap-1">
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/users/${user.id}/edit`}>
-              <PencilIcon />
-              Edit
-            </Link>
-          </Button>
-          <DeleteUserButton user={user} />
-        </div>
+        {isSelf && (
+          <>
+            <p className="mt-1 truncate text-muted-foreground">{me.email}</p>
+            <div className="mt-3 -ml-2.5 flex items-center gap-1">
+              <Button asChild variant="ghost" size="sm">
+                <Link href={`/users/${user.id}/edit`}>
+                  <PencilIcon />
+                  Edit
+                </Link>
+              </Button>
+              <DeleteUserButton user={user} />
+            </div>
+          </>
+        )}
       </div>
     </header>
   );

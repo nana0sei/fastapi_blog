@@ -1,12 +1,19 @@
 import axios from "axios";
 
+import { authKeys } from "@/features/auth/keys";
 import type { ApiError, ApiErrorBody } from "@/lib/entities/api-error";
+import { getQueryClient } from "@/lib/query-client";
 
+/** FastAPI's public URL, used for media files (`apiAssetUrl`) */
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+/**
+ * Requests go to the same-origin Next.js proxy (app/api/backend), which
+ * attaches the JWT from the encrypted session cookie and forwards to FastAPI.
+ */
 export const apiClient = axios.create({
-  baseURL: `${API_URL}/api`,
+  baseURL: "/api/backend",
   headers: { "Content-Type": "application/json" },
   timeout: 10_000,
 });
@@ -16,7 +23,11 @@ function toApiError(error: unknown): ApiError {
     return { status: null, message: "Something went wrong.", fieldErrors: {} };
   }
 
-  if (!error.response) {
+  // No response at all, or the proxy couldn't reach FastAPI
+  if (
+    !error.response ||
+    error.response.headers["x-backend-unreachable"] === "1"
+  ) {
     return {
       status: null,
       message: `Can't reach the API at ${API_URL}. Is the server running?`,
@@ -45,7 +56,14 @@ function toApiError(error: unknown): ApiError {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(toApiError(error)),
+  (error) => {
+    const apiError = toApiError(error);
+    // The proxy has already dropped the session: reflect that everywhere
+    if (apiError.status === 401) {
+      getQueryClient().setQueryData(authKeys.me(), null);
+    }
+    return Promise.reject(apiError);
+  },
 );
 
 /** Turns a resolved file path from the API into an absolute URL */

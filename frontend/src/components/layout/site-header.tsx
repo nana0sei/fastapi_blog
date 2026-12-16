@@ -1,7 +1,12 @@
+import { Suspense } from "react";
 import { Link } from "react-transition-progress/next";
 import { PenLineIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  UserMenu,
+  UserMenuSkeleton,
+} from "@/features/auth/components/user-menu";
 
 import { Container } from "./container";
 import { ThemeToggle } from "./theme-toggle";
@@ -30,6 +35,9 @@ export function SiteHeader() {
               Write
             </Link>
           </Button>
+          <Suspense fallback={<UserMenuSkeleton />}>
+            <UserMenu />
+          </Suspense>
           <ThemeToggle />
         </nav>
       </Container>
