@@ -12,7 +12,7 @@ def process_profile_image(content: bytes) -> str:
 
         img = ImageOps.fit(img, (300, 300), method=Image.Resampling.LANCZOS)
 
-        if img.mode in ("RGB", "LA", "P"):
+        if img.mode in ("RGBA", "LA", "P"):
             img.convert("RGB")
 
         # advisable to generate your own names to prevent name collisions

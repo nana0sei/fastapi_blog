@@ -41,3 +41,29 @@ export async function updateUser({
 export async function deleteUser(id: number) {
   await apiClient.delete(`/users/${id}`);
 }
+
+/** PATCH `/users/{id}/picture` (multipart, field `file`); returns the updated user */
+export async function uploadProfilePicture({
+  id,
+  file,
+}: {
+  id: number;
+  file: File;
+}) {
+  const body = new FormData();
+  body.append("file", file);
+  // Overrides the client's JSON default, which would make axios serialise the
+  // FormData; the browser then sets multipart/form-data with its boundary
+  const { data } = await apiClient.patch<UserPrivate>(
+    `/users/${id}/picture`,
+    body,
+    { headers: { "Content-Type": "multipart/form-data" }, timeout: 30_000 },
+  );
+  return data;
+}
+
+/** DELETE `/users/{id}/picture`: back to the default avatar; returns the updated user */
+export async function deleteProfilePicture(id: number) {
+  const { data } = await apiClient.delete<UserPrivate>(`/users/${id}/picture`);
+  return data;
+}

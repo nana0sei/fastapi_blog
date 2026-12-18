@@ -10,11 +10,13 @@ import { sortNewestFirst } from "@/features/posts/utils";
 
 import {
   createUser,
+  deleteProfilePicture,
   deleteUser,
   getUser,
   getUserPosts,
   getUsers,
   updateUser,
+  uploadProfilePicture,
 } from "./api";
 
 export const userKeys = {
@@ -55,23 +57,42 @@ export function useCreateUser() {
   });
 }
 
-export function useUpdateUser() {
+/** Caches a user returned by an update and refreshes everything that embeds them */
+function useSyncUpdatedUser() {
   const queryClient = useQueryClient();
 
+  return (user: UserPrivate) => {
+    queryClient.setQueryData(userKeys.detail(user.id), user);
+    queryClient.setQueryData<UserPrivate | null>(authKeys.me(), (me) =>
+      me?.id === user.id ? user : me,
+    );
+    // Posts embed their author, so every cached post may be stale
+    return Promise.all([
+      queryClient.invalidateQueries({ queryKey: userKeys.list() }),
+      queryClient.invalidateQueries({ queryKey: userKeys.posts(user.id) }),
+      queryClient.invalidateQueries({ queryKey: postKeys.all }),
+    ]);
+  };
+}
+
+export function useUpdateUser() {
   return useMutation({
     mutationFn: updateUser,
-    onSuccess: (user) => {
-      queryClient.setQueryData(userKeys.detail(user.id), user);
-      queryClient.setQueryData<UserPrivate | null>(authKeys.me(), (me) =>
-        me?.id === user.id ? user : me,
-      );
-      // Posts embed their author, so every cached post may be stale
-      return Promise.all([
-        queryClient.invalidateQueries({ queryKey: userKeys.list() }),
-        queryClient.invalidateQueries({ queryKey: userKeys.posts(user.id) }),
-        queryClient.invalidateQueries({ queryKey: postKeys.all }),
-      ]);
-    },
+    onSuccess: useSyncUpdatedUser(),
+  });
+}
+
+export function useUploadProfilePicture() {
+  return useMutation({
+    mutationFn: uploadProfilePicture,
+    onSuccess: useSyncUpdatedUser(),
+  });
+}
+
+export function useDeleteProfilePicture() {
+  return useMutation({
+    mutationFn: deleteProfilePicture,
+    onSuccess: useSyncUpdatedUser(),
   });
 }
 

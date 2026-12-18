@@ -25,3 +25,24 @@ export const editUserSchema = z.object({
 });
 
 export type UserFormValues = z.infer<typeof createUserSchema>;
+
+/** Mirrors `max_upload_size_bytes` in config.py */
+export const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
+
+/** What `process_profile_image` in image_utils.py accepts (Pillow decodes it) */
+export const PICTURE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+];
+
+/** Checks a picked file before uploading it; the backend checks again */
+export const pictureSchema = z
+  .instanceof(File)
+  .refine((file) => PICTURE_TYPES.includes(file.type), {
+    message: "Choose a JPEG, PNG, GIF or WebP image.",
+  })
+  .refine((file) => file.size <= MAX_PICTURE_BYTES, {
+    message: `Images can be at most ${MAX_PICTURE_BYTES / (1024 * 1024)}MB.`,
+  });

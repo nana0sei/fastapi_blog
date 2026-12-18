@@ -10,12 +10,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/features/auth/hooks";
 
 import { DeleteUserButton } from "./delete-user-button";
+import { ProfilePictureEditor } from "./profile-picture-editor";
 import { UserAvatar } from "./user-avatar";
 import { UserForm, UserFormSkeleton } from "./user-form";
 
 /**
  * Edits the signed-in user's own profile (PATCH `/users/{id}`, changed fields
- * only) and offers account deletion. The API only allows either on yourself,
+ * only) and photo, and offers account deletion. The API only allows either on yourself,
  * and `/users/me` is the only endpoint that returns your email.
  */
 export function ProfileEditor() {
@@ -54,17 +55,20 @@ export function ProfileEditor() {
       <title>{`Edit ${me.username} · FastAPI Blog`}</title>
 
       <div className="mb-8 flex items-center gap-4">
-        <UserAvatar user={me} className="size-16 text-xl" />
-        <div className="min-w-0">
-          <p className="truncate font-heading text-2xl font-semibold">
-            {me.username}
-          </p>
-          <Link
-            href={`/users/${me.id}`}
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            View public profile
-          </Link>
+        <UserAvatar user={me} className="size-20 text-2xl" />
+        <div className="min-w-0 space-y-2">
+          <div>
+            <p className="truncate font-heading text-2xl font-semibold">
+              {me.username}
+            </p>
+            <Link
+              href={`/users/${me.id}`}
+              className="text-sm text-muted-foreground hover:text-foreground"
+            >
+              View public profile
+            </Link>
+          </div>
+          <ProfilePictureEditor user={me} />
         </div>
       </div>
 
@@ -90,7 +94,7 @@ export function ProfileEditorSkeleton() {
   return (
     <div aria-busy>
       <div className="mb-8 flex items-center gap-4">
-        <Skeleton className="size-16 rounded-full" />
+        <Skeleton className="size-20 rounded-full" />
         <div className="space-y-2">
           <Skeleton className="h-7 w-40" />
           <Skeleton className="h-4 w-28" />

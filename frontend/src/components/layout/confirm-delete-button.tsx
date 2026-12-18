@@ -21,13 +21,18 @@ import { Button } from "@/components/ui/button";
  *
  * `onConfirm` should be a `mutateAsync` call: the dialog stays open while it
  * runs and closes once it settles. Handle success and errors in the
- * mutation's callbacks; a rejection here is swallowed.
+ * mutation's callbacks; a rejection here is swallowed. `label` and
+ * `pendingLabel` rename the action (e.g. "Remove" / "Removing…").
  */
 export function ConfirmDeleteButton({
   title,
   description,
   onConfirm,
+  label = "Delete",
+  pendingLabel = "Deleting…",
 }: {
+  label?: string;
+  pendingLabel?: string;
   title: string;
   description: React.ReactNode;
   onConfirm: () => Promise<unknown>;
@@ -56,7 +61,7 @@ export function ConfirmDeleteButton({
       <AlertDialogTrigger asChild>
         <Button variant="ghost" size="sm">
           <Trash2Icon />
-          Delete
+          {label}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -71,7 +76,7 @@ export function ConfirmDeleteButton({
             disabled={pending}
             onClick={confirm}
           >
-            {pending ? "Deleting…" : "Delete"}
+            {pending ? pendingLabel : label}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

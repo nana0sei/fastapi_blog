@@ -7,7 +7,7 @@ export interface User {
   img_path: string;
 }
 
-/** Mirrors `UserPrivate` in schemas.py: returned for yourself (`/users/me`, create, update) */
+/** Mirrors `UserPrivate` in schemas.py: returned for yourself (`/users/me`, create, update, picture changes) */
 export interface UserPrivate extends User {
   email: string;
 }
@@ -23,5 +23,4 @@ export interface UserCreate {
 export interface UserUpdate {
   username?: string;
   email?: string;
-  img_file?: string;
 }
