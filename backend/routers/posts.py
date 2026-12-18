@@ -33,7 +33,7 @@ async def get_posts(db: Annotated[AsyncSession, Depends(get_db)]):
     return posts
 
 
-@router.get("/{id}", response_model=PostResponse)
+@router.get("/{post_id}", response_model=PostResponse)
 async def get_post(id: int, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(models.Post).options(
         selectinload(models.Post.author)).where(
@@ -49,10 +49,10 @@ async def get_post(id: int, db: Annotated[AsyncSession, Depends(get_db)]):
     return post
 
 
-@router.put("/{id}", response_model=PostResponse, include_in_schema=False)
-async def update_post_full(id: int, post_data: PostCreate, current_user: CurrentUser, db: Annotated[AsyncSession, Depends(get_db)]):
+@router.put("/{post_id}", response_model=PostResponse, include_in_schema=False)
+async def update_post_full(post_id: int, post_data: PostCreate, current_user: CurrentUser, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(models.Post).where(
-        models.Post.id == id))
+        models.Post.id == post_id))
     post = result.scalars().first()
 
     if not post:
@@ -76,10 +76,10 @@ async def update_post_full(id: int, post_data: PostCreate, current_user: Current
     return post
 
 
-@router.patch("/{id}", response_model=PostResponse)
-async def update_post(id: int, post_data: PostUpdate, current_user: CurrentUser,  db: Annotated[AsyncSession, Depends(get_db)]):
+@router.patch("/{post_id}", response_model=PostResponse)
+async def update_post(post_id: int, post_data: PostUpdate, current_user: CurrentUser,  db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(models.Post).where(
-        models.Post.id == id))
+        models.Post.id == post_id))
     post = result.scalars().first()
 
     if not post:
@@ -104,10 +104,10 @@ async def update_post(id: int, post_data: PostUpdate, current_user: CurrentUser,
     return post
 
 
-@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_post(id: int, current_user: CurrentUser, db: Annotated[AsyncSession, Depends(get_db)]):
+@router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_post(post_id: int, current_user: CurrentUser, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(models.Post).where(
-        models.Post.id == id))
+        models.Post.id == post_id))
     post = result.scalars().first()
 
     if not post:
