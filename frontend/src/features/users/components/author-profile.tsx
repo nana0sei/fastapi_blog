@@ -16,7 +16,6 @@ import {
 import type { User } from "@/lib/entities/user";
 
 import { useUser, useUserPosts } from "../hooks";
-import { DeleteUserButton } from "./delete-user-button";
 import { UserAvatar } from "./user-avatar";
 
 export function AuthorProfile({ id }: { id: number }) {
@@ -77,12 +76,11 @@ function AuthorHeader({ user }: { user: User }) {
             <p className="mt-1 truncate text-muted-foreground">{me.email}</p>
             <div className="mt-3 -ml-2.5 flex items-center gap-1">
               <Button asChild variant="ghost" size="sm">
-                <Link href={`/users/${user.id}/edit`}>
+                <Link href="/profile/edit">
                   <PencilIcon />
-                  Edit
+                  Edit profile
                 </Link>
               </Button>
-              <DeleteUserButton user={user} />
             </div>
           </>
         )}

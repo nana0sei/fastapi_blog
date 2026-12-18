@@ -14,7 +14,7 @@ The backend will keep changing (auth is coming next, then more features), so:
 - **Keep entities in sync.** Each interface in `src/lib/entities/` mirrors a Pydantic schema (named in its doc comment). When a schema changes, update the interface first, then fix whatever `tsc` reports.
 - **Note mismatches instead of working around them.** If an endpoint is missing, broken or shaped awkwardly, tell the owner what to change. Don't add client-side workarounds that hide the problem.
 
-Known backend state (verify, it may have changed): JWT auth exists for users (`/token`, `/me`) but no route requires it yet; `PostCreate.user_id` is temporary; posts have a full-replace `PUT /api/posts/{id}` (body is `PostCreate`) and a `PATCH /api/posts/{id}` (body is `PostUpdate`, not used by the frontend yet); `DELETE /api/posts/{id}` and `DELETE /api/users/{id}` (204); `PATCH /api/users/{id}` (body is `UserUpdate`, all fields optional; the frontend sends only changed fields; there's also a full-replace `PUT` with `UserCreate` the frontend doesn't use); user posts is `/api/users/{id}/posts`; public user responses (`UserPublic`) have no email, only `UserPrivate` does; CORS, the `/media` and `/static` mounts, and the `get_user_posts` `.all()` bug were left for the owner to fix.
+Known backend state (verify, it may have changed): JWT auth (`/token`, `/me`) protects writes via the `CurrentUser` dependency in `auth.py`: creating, replacing, patching and deleting posts, and patching and deleting users, need a token, and changing someone else's post or user returns 403; `PostCreate` has no `user_id` (the author comes from the token); posts have a full-replace `PUT /api/posts/{id}` (body is `PostCreate`) and a `PATCH /api/posts/{id}` (body is `PostUpdate`, not used by the frontend yet); `DELETE /api/posts/{id}` and `DELETE /api/users/{id}` (204); `PATCH /api/users/{id}` (body is `UserUpdate`, all fields optional; the frontend sends only changed fields; there's also a full-replace `PUT` with `UserCreate` the frontend doesn't use); user posts is `/api/users/{id}/posts`; public user responses (`UserPublic`) have no email, only `UserPrivate` does; CORS, the `/media` and `/static` mounts, and the `get_user_posts` `.all()` bug were left for the owner to fix.
 
 ## Commands
 
@@ -77,7 +77,9 @@ FastAPI issues a JWT (`POST /api/users/token`, OAuth2 form, email in `username`)
 - `apiClient` uses `baseURL: "/api/backend"`; on any 401 it sets `authKeys.me()` to `null`. Media URLs still go straight to FastAPI (`apiAssetUrl`).
 - `features/auth/`: `useCurrentUser` (`data` is `UserPrivate | null`), `useLogin`, `useLogout`, `LoginForm`, `UserMenu` (header).
 
-Writing requires a session: `PostForm` uses `useCurrentUser`, shows a sign-in prompt (`/login?next=…`, which `LoginForm` only follows for same-site paths) when signed out, and only lets authors edit their own posts. It still sends `user_id: me.id` because `PostCreate` requires it. Drop that once the backend takes the author from the token. Edit/Delete on posts and profiles are hidden for non-owners. That's UI only; the backend doesn't enforce it yet.
+Writing requires a session: `PostForm` uses `useCurrentUser`, shows a sign-in prompt (`/login?next=…`, which `LoginForm` only follows for same-site paths) when signed out, and only lets authors edit their own posts. Edit/Delete on posts are hidden for non-owners. The backend enforces all of this (401/403); the UI checks only avoid doomed requests, and mutation `onError`s map 401 (session expired) and 403 to clear toasts.
+
+Profiles are edited at `/profile/edit` (`ProfileEditor`): always the signed-in user, never an id in the URL. It holds the `UserForm` and account deletion. `/users/:id/edit` redirects there (`next.config.ts`).
 
 ## Design
 

@@ -6,6 +6,7 @@ import { useProgress } from "react-transition-progress";
 import { toast } from "sonner";
 
 import { ConfirmDeleteButton } from "@/components/layout/confirm-delete-button";
+import type { ApiError } from "@/lib/entities/api-error";
 import type { Post } from "@/lib/entities/post";
 
 import { useDeletePost } from "../hooks";
@@ -29,14 +30,23 @@ export function DeletePostButton({ post }: { post: Post }) {
             });
           },
           onError: (error) => {
-            toast.error(
-              error.status === 404
-                ? "This post was already deleted."
-                : error.message,
-            );
+            toast.error(deleteErrorMessage(error));
           },
         })
       }
     />
   );
+}
+
+function deleteErrorMessage(error: ApiError) {
+  switch (error.status) {
+    case 401:
+      return "Your session has expired. Sign in again to delete this post.";
+    case 403:
+      return "You can only delete your own posts.";
+    case 404:
+      return "This post was already deleted.";
+    default:
+      return error.message;
+  }
 }

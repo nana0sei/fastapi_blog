@@ -11,11 +11,12 @@ export interface Post {
   author: User;
 }
 
-/** Mirrors `PostCreate` in schemas.py. Also the body of `PUT /api/posts/{id}` */
+/**
+ * Mirrors `PostCreate` in schemas.py. Also the body of `PUT /api/posts/{id}`.
+ * The author is the signed-in user (taken from the token), never sent.
+ */
 export interface PostCreate {
   title: string;
   content: string;
-  /** Temporary on the backend until auth exists */
-  user_id: number;
 }
 

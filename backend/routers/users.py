@@ -116,7 +116,7 @@ async def get_user_posts(id: int, db: Annotated[AsyncSession, Depends(get_db)]):
             detail="User not found"
         )
 
-    result = db.execute(select(models.Post).options(
+    result = await db.execute(select(models.Post).options(
         selectinload(models.Post.author)).where(
         models.Post.user_id == id))
     posts = result.scalars().all()

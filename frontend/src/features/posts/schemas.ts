@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Mirrors `PostCreate` limits in schemas.py (used for both create and PUT); `user_id` comes from the session */
+/** Mirrors `PostCreate` limits in schemas.py (used for both create and PUT); the author comes from the token */
 export const postFormSchema = z.object({
   title: z
     .string()

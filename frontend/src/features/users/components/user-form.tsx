@@ -106,7 +106,18 @@ export function UserForm({ user }: { user?: UserPrivate }) {
             mapped = true;
           }
         }
-        if (!mapped) toast.error(error.message);
+        if (mapped) return;
+        // 401 on an update: the session expired and useCurrentUser is now
+        // null, so the profile editor swaps in its sign-in prompt
+        if (error.status === 401) {
+          toast.error("Your session has expired. Sign in again to save.");
+          return;
+        }
+        toast.error(
+          error.status === 403
+            ? "You can only edit your own profile."
+            : error.message,
+        );
       },
     };
 

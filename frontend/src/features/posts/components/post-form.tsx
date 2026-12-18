@@ -32,10 +32,9 @@ import { postFormSchema, type PostFormValues } from "../schemas";
 const FIELDS = ["title", "content"] as const;
 
 /**
- * Creates a post as the signed-in user, or replaces `post` (PUT) when it's theirs.
- *
- * The API still takes `user_id` in the body, so we send the signed-in user's
- * id. Once the backend reads the author from the token, drop it from the payload.
+ * Creates a post as the signed-in user, or replaces `post` (PUT) when it's
+ * theirs. The API takes the author from the session token and answers 403
+ * for someone else's post; the checks here only spare a doomed request.
  */
 export function PostForm({ post }: { post?: Post }) {
   const { data: me, isPending, error, refetch } = useCurrentUser();
@@ -106,8 +105,7 @@ function PostFormFields({ me, post }: { me: UserPrivate; post?: Post }) {
     },
   });
 
-  function onSubmit(values: PostFormValues) {
-    const payload = { ...values, user_id: me.id };
+  function onSubmit(payload: PostFormValues) {
     const callbacks = {
       onSuccess: (saved: Post) => {
         toast.success(post ? "Changes saved" : "Post published");
@@ -125,7 +123,18 @@ function PostFormFields({ me, post }: { me: UserPrivate; post?: Post }) {
             mapped = true;
           }
         }
-        if (!mapped) toast.error(error.message);
+        if (mapped) return;
+        // 401: the session expired. useCurrentUser is now null, so the
+        // sign-in prompt replaces the form; the toast explains why
+        if (error.status === 401) {
+          toast.error("Your session has expired. Sign in again to save.");
+          return;
+        }
+        toast.error(
+          error.status === 403
+            ? "You can only edit your own posts."
+            : error.message,
+        );
       },
     };
 
