@@ -1,16 +1,22 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { Link } from "react-transition-progress/next";
 
 import { EmptyState } from "@/components/layout/empty-state";
 import { ErrorState } from "@/components/layout/error-state";
+import { Pagination } from "@/components/layout/pagination";
 import { Button } from "@/components/ui/button";
+import { cn, parseSkip } from "@/lib/utils";
 
-import { useUsers } from "../hooks";
+import { USERS_PAGE_SIZE, useUsers } from "../hooks";
 import { UserListItem, UserListSkeleton } from "./user-list-item";
 
+/** The page lives in the URL (`/users?skip=10`) so back/forward and links work */
 export function AuthorList() {
-  const { data: users, isPending, error, refetch } = useUsers();
+  const skip = parseSkip(useSearchParams().get("skip"));
+  const { data, isPending, isPlaceholderData, error, refetch } =
+    useUsers(skip);
 
   if (isPending) return <UserListSkeleton />;
 
@@ -24,7 +30,7 @@ export function AuthorList() {
     );
   }
 
-  if (users.length === 0) {
+  if (data.total === 0) {
     return (
       <EmptyState
         title="No authors yet"
@@ -38,11 +44,41 @@ export function AuthorList() {
     );
   }
 
+  // e.g. an old link to a page that no longer exists after deletions
+  if (data.users.length === 0) {
+    return (
+      <EmptyState
+        title="No authors on this page"
+        description="This page is past the end of the list."
+        action={
+          <Button asChild variant="outline">
+            <Link href="/users">Back to the first page</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
   return (
-    <ul className="divide-y">
-      {users.map((user) => (
-        <UserListItem key={user.id} user={user} />
-      ))}
-    </ul>
+    <div>
+      <ul
+        aria-busy={isPlaceholderData}
+        className={cn(
+          "divide-y transition-opacity",
+          isPlaceholderData && "opacity-60",
+        )}
+      >
+        {data.users.map((user) => (
+          <UserListItem key={user.id} user={user} />
+        ))}
+      </ul>
+      <Pagination
+        skip={skip}
+        limit={USERS_PAGE_SIZE}
+        total={data.total}
+        hrefForSkip={(next) => (next === 0 ? "/users" : `/users?skip=${next}`)}
+        className="mt-6 border-t pt-6"
+      />
+    </div>
   );
 }

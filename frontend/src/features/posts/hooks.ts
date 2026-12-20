@@ -1,12 +1,17 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { userKeys } from "@/features/users/hooks";
 import type { Post } from "@/lib/entities/post";
+import { nextPageSkip } from "@/lib/utils";
 
 import { createPost, deletePost, getPost, getPosts, replacePost } from "./api";
-import { sortNewestFirst } from "./utils";
 
 export const postKeys = {
   all: ["posts"] as const,
@@ -14,11 +19,17 @@ export const postKeys = {
   detail: (id: number) => [...postKeys.all, "detail", id] as const,
 };
 
+export const POSTS_PAGE_SIZE = 10;
+
+/** The feed, a page at a time (the backend already sorts newest first) */
 export function usePosts() {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: postKeys.list(),
-    queryFn: getPosts,
-    select: sortNewestFirst,
+    queryFn: ({ pageParam }) =>
+      getPosts({ skip: pageParam, limit: POSTS_PAGE_SIZE }),
+    initialPageParam: 0,
+    getNextPageParam: nextPageSkip,
+    select: (data) => data.pages.flatMap((page) => page.posts),
   });
 }
 

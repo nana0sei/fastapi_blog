@@ -1,14 +1,18 @@
 import { apiClient } from "@/lib/api-client";
-import type { Post } from "@/lib/entities/post";
+import type { PaginatedPosts } from "@/lib/entities/post";
 import type {
+  PaginatedUsers,
   User,
   UserCreate,
   UserPrivate,
   UserUpdate,
 } from "@/lib/entities/user";
 
-export async function getUsers() {
-  const { data } = await apiClient.get<User[]>("/users");
+/** One page of users, by username. The backend caps `limit` at 100. */
+export async function getUsers({ skip = 0, limit = 10 } = {}) {
+  const { data } = await apiClient.get<PaginatedUsers>("/users", {
+    params: { skip, limit },
+  });
   return data;
 }
 
@@ -17,8 +21,14 @@ export async function getUser(id: number) {
   return data;
 }
 
-export async function getUserPosts(id: number) {
-  const { data } = await apiClient.get<Post[]>(`/users/${id}/posts`);
+/** One page of a user's posts. The backend caps `limit` at 100. */
+export async function getUserPosts(
+  id: number,
+  { skip = 0, limit = 10 } = {},
+) {
+  const { data } = await apiClient.get<PaginatedPosts>(`/users/${id}/posts`, {
+    params: { skip, limit },
+  });
   return data;
 }
 

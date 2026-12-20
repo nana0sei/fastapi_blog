@@ -5,6 +5,7 @@ import { PencilIcon } from "lucide-react";
 
 import { EmptyState } from "@/components/layout/empty-state";
 import { ErrorState } from "@/components/layout/error-state";
+import { LoadMore } from "@/components/layout/load-more";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -92,11 +93,21 @@ function AuthorHeader({ user }: { user: User }) {
 /** Loaded separately so the profile still renders if the posts call fails */
 function AuthorPosts({ user }: { user: User }) {
   const { data: me } = useCurrentUser();
-  const { data: posts, isPending, error, refetch } = useUserPosts(user.id);
+  const {
+    data: posts,
+    isPending,
+    error,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useUserPosts(user.id);
 
   if (isPending) return <PostListSkeleton count={2} />;
 
-  if (error) {
+  // A failed "load more" keeps the pages already shown
+  if (error && !isFetchNextPageError) {
     return (
       <ErrorState
         title="Couldn't load posts"
@@ -122,7 +133,18 @@ function AuthorPosts({ user }: { user: User }) {
     );
   }
 
-  return <PostList posts={posts} showAuthor={false} />;
+  return (
+    <div>
+      <PostList posts={posts} showAuthor={false} />
+      {hasNextPage && (
+        <LoadMore
+          onLoadMore={() => fetchNextPage()}
+          isLoading={isFetchingNextPage}
+          error={isFetchNextPageError ? error : null}
+        />
+      )}
+    </div>
+  );
 }
 
 function AuthorProfileSkeleton() {

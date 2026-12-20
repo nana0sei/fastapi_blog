@@ -1,8 +1,11 @@
 import { apiClient } from "@/lib/api-client";
-import type { Post, PostCreate } from "@/lib/entities/post";
+import type { PaginatedPosts, Post, PostCreate } from "@/lib/entities/post";
 
-export async function getPosts() {
-  const { data } = await apiClient.get<Post[]>("/posts");
+/** One page of posts, newest first. The backend caps `limit` at 100. */
+export async function getPosts({ skip = 0, limit = 10 } = {}) {
+  const { data } = await apiClient.get<PaginatedPosts>("/posts", {
+    params: { skip, limit },
+  });
   return data;
 }
 

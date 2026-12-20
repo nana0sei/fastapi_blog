@@ -24,3 +24,12 @@ export interface UserUpdate {
   username?: string;
   email?: string;
 }
+
+/** Mirrors `PaginatedUserResponse` in schemas.py (`GET /api/users`) */
+export interface PaginatedUsers {
+  users: User[];
+  total: number;
+  skip: number;
+  limit: number;
+  has_more: boolean;
+}
