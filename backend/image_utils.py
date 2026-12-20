@@ -13,7 +13,7 @@ def process_profile_image(content: bytes) -> str:
         img = ImageOps.fit(img, (300, 300), method=Image.Resampling.LANCZOS)
 
         if img.mode in ("RGBA", "LA", "P"):
-            img.convert("RGB")
+            img = img.convert("RGB")
 
         # advisable to generate your own names to prevent name collisions
         filename = f"{uuid.uuid4().hex}.jpg"
