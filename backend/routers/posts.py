@@ -34,10 +34,10 @@ async def get_posts(db: Annotated[AsyncSession, Depends(get_db)]):
 
 
 @router.get("/{post_id}", response_model=PostResponse)
-async def get_post(id: int, db: Annotated[AsyncSession, Depends(get_db)]):
+async def get_post(post_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
     result = await db.execute(select(models.Post).options(
         selectinload(models.Post.author)).where(
-        models.Post.id == id))
+        models.Post.id == post_id))
     post = result.scalars().first()
 
     if not post:

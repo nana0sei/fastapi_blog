@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Newsreader } from "next/font/google";
 
 import { Container } from "@/components/layout/container";
+import { ScrollToTopButton } from "@/components/layout/scroll-to-top-button";
 import { SiteHeader } from "@/components/layout/site-header";
 
 import { Providers } from "./providers";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <footer className="border-t py-8 text-center text-sm text-muted-foreground">
             Built with Next.js and FastAPI
           </footer>
+          <ScrollToTopButton />
         </Providers>
       </body>
     </html>
