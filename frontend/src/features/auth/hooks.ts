@@ -4,7 +4,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { userKeys } from "@/features/users/hooks";
 
-import { getCurrentUser, login, logout } from "./api";
+import {
+  changePassword,
+  forgotPassword,
+  getCurrentUser,
+  login,
+  logout,
+  resetPassword,
+} from "./api";
 import { authKeys } from "./keys";
 
 export { authKeys };
@@ -39,4 +46,18 @@ export function useLogout() {
       queryClient.setQueryData(authKeys.me(), null);
     },
   });
+}
+
+// Password mutations don't touch any cached data: the user object is unchanged
+
+export function useForgotPassword() {
+  return useMutation({ mutationFn: forgotPassword });
+}
+
+export function useResetPassword() {
+  return useMutation({ mutationFn: resetPassword });
+}
+
+export function useChangePassword() {
+  return useMutation({ mutationFn: changePassword });
 }

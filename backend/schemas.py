@@ -74,7 +74,7 @@ class PaginatedUserResponse(BaseModel):
 
 
 class ForgotPasswordRequest(BaseModel):
-    email: EmailStr = Field(max_length=120)
+    email: EmailStr = Field(max_length=255)
 
 
 class ResetPasswordRequest(BaseModel):

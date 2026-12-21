@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/layout/error-state";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ChangePasswordForm } from "@/features/auth/components/change-password-form";
 import { useCurrentUser } from "@/features/auth/hooks";
 
 import { DeleteUserButton } from "./delete-user-button";
@@ -73,6 +74,21 @@ export function ProfileEditor() {
       </div>
 
       <UserForm user={me} />
+
+      <Separator className="my-12" />
+
+      <section aria-labelledby="change-password-heading">
+        <h2
+          id="change-password-heading"
+          className="font-heading text-2xl font-semibold"
+        >
+          Change password
+        </h2>
+        <p className="mt-1 mb-6 text-sm text-muted-foreground">
+          You&rsquo;ll stay signed in on this device.
+        </p>
+        <ChangePasswordForm />
+      </section>
 
       <Separator className="my-12" />
 
