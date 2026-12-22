@@ -1,5 +1,4 @@
-from schemas import PostResponse, PostCreate, UserPublic, UserCreate, PostUpdate, UserUpdate
-from database import Base, get_db, engine
+from database import get_db, engine
 import models
 from typing import Annotated
 from contextlib import asynccontextmanager
@@ -21,9 +20,6 @@ from routers import posts, users
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # startup
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
     yield
     # shutdown
     await engine.dispose()
