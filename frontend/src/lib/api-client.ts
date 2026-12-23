@@ -4,7 +4,7 @@ import { authKeys } from "@/features/auth/keys";
 import type { ApiError, ApiErrorBody } from "@/lib/entities/api-error";
 import { getQueryClient } from "@/lib/query-client";
 
-/** FastAPI's public URL, used for media files (`apiAssetUrl`) */
+/** FastAPI's URL, only shown in the "can't reach the API" message */
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -65,8 +65,3 @@ apiClient.interceptors.response.use(
     return Promise.reject(apiError);
   },
 );
-
-/** Turns a resolved file path from the API into an absolute URL */
-export function apiAssetUrl(path: string) {
-  return `${API_URL}${path}`;
-}

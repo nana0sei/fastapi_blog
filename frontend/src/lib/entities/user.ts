@@ -2,8 +2,9 @@
 export interface User {
   id: number;
   username: string;
+  /** Filename of the uploaded picture, or null if there's none */
   img_file: string | null;
-  /** Server-relative path, e.g. `/media/profile_pics/abc.jpg` */
+  /** Absolute S3 URL when `img_file` is set, otherwise a placeholder path that isn't served */
   img_path: string;
 }
 
