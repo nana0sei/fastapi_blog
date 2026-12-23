@@ -26,7 +26,6 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-app.mount("/media", StaticFiles(directory="media"), name="media")
 
 origins = [
     "http://localhost:3000",

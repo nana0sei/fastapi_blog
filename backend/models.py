@@ -6,6 +6,7 @@ from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
+from config import settings
 
 
 class User(Base):
@@ -33,7 +34,7 @@ class User(Base):
     @property
     def img_path(self) -> str:
         if self.img_file:
-            return f"/media/profile_pics/{self.img_file}"
+            return f"https://{settings.s3_bucket_name}.s3.{settings.s3_region}.amazonaws.com/profile_pics/{self.img_file}"
         return "/static/profile_pics/default.jpg"
 
 
