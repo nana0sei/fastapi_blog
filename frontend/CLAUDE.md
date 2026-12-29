@@ -1,8 +1,8 @@
 @AGENTS.md
 
-# FastAPI Blog — frontend
+# Logs — frontend
 
-Next.js app for the FastAPI API in `../backend`. Read the bundled Next.js docs before using an API you're unsure of (see AGENTS.md above): this is Next 16.5 with `cacheComponents` on.
+Logs (formerly FastAPI Blog) is where people post reviews of books, movies, music, games and more. Next.js app for the FastAPI API in `../backend`. Read the bundled Next.js docs before using an API you're unsure of (see AGENTS.md above): this is Next 16.5 with `cacheComponents` on.
 
 ## The backend is a work in progress — and not yours to edit
 
@@ -43,7 +43,7 @@ src/
 │  ├─ utils.ts          feature-specific helpers (optional)
 │  └─ components/
 ├─ components/ui/       shadcn-generated: add via `npx shadcn@latest add`, edit sparingly
-├─ components/layout/   app shell, PageHeader, EmptyState, ErrorState
+├─ components/layout/   app shell, Container, PageHeader, EmptyState, ErrorState
 └─ lib/
    ├─ entities/         hand-written interfaces, one file per entity (closely related ones share)
    ├─ api-client.ts     axios instance + interceptor normalising errors to ApiError
@@ -76,11 +76,19 @@ FastAPI issues a JWT (`POST /api/users/token`, OAuth2 form, email in `username`)
 - `app/api/backend/[...path]` proxies to FastAPI `/api/*` and attaches the bearer token. A FastAPI 401 on a sent token destroys the session. If FastAPI is unreachable it returns 503 with `X-Backend-Unreachable: 1`, which `api-client.ts` maps back to `status: null`.
 - `apiClient` uses `baseURL: "/api/backend"`; on any 401 it sets `authKeys.me()` to `null`. Profile pictures load straight from S3 (`img_path`), not through the proxy.
 - `features/auth/`: `useCurrentUser` (`data` is `UserPrivate | null`), `useLogin`, `useLogout`, `LoginForm`, `UserMenu` (header).
+- **Sign in / sign up open in a dialog** (`auth-dialog.tsx`, one instance in `providers.tsx`): use `<AuthButton mode>` or `useAuthDialog()`, not a link. Signing in there keeps you on the current page. `/login` and `/users/new` remain as pages for direct links and the password reset flow, using the same forms.
 
-Writing requires a session: `PostForm` uses `useCurrentUser`, shows a sign-in prompt (`/login?next=…`, which `LoginForm` only follows for same-site paths) when signed out, and only lets authors edit their own posts. Edit/Delete on posts are hidden for non-owners. The backend enforces all of this (401/403); the UI checks only avoid doomed requests, and mutation `onError`s map 401 (session expired) and 403 to clear toasts.
+Writing requires a session: `PostForm` uses `useCurrentUser`, shows a sign-in prompt (opens the auth dialog) when signed out, and only lets authors edit their own posts. Edit/Delete on posts are hidden for non-owners. The backend enforces all of this (401/403); the UI checks only avoid doomed requests, and mutation `onError`s map 401 (session expired) and 403 to clear toasts.
 
 Profiles are edited at `/profile/edit` (`ProfileEditor`): always the signed-in user, never an id in the URL. It holds `ProfilePictureEditor` (change/remove photo), the `UserForm` and account deletion. `/users/:id/edit` redirects there (`next.config.ts`).
 
 ## Design
 
-Clean editorial look: a single `max-w-2xl` column (`Container` in the root layout), Newsreader serif for headings and article text (`font-heading`, `font-serif`), Inter for UI, a neutral palette with one terracotta accent (`text-brand`, the `--brand` CSS variable), full dark mode. Use shadcn components and semantic tokens (`text-muted-foreground`, `bg-muted`) rather than raw colours.
+Airy and card-led: white pages, Cabin for everything (`font-sans`, `font-heading`), full dark mode on blue-black surfaces.
+
+- **Palette:** `#0582CA` (`brand`), `#00A6FB` (`primary`) and cream `#F7F4EA` (`accent`/`muted`: hovers, panels, empty states; not the light page background). Use shadcn components and semantic tokens rather than raw colours. The fixed `ocean`, `sky`, `cream` and `ink` colours don't change with the theme and are for covers.
+- **Contrast:** white small text fails AA on both blues. `primary` buttons use ink labels, and blue text uses `text-brand-strong`, not `text-brand`.
+- **Width:** the root layout sets none. Each page wraps its content in `<Container size>`: `narrow` (forms, default), `article` (a review), `wide` (grids).
+- **Covers:** `PostCover` shows the first markdown image or a designed cover from the title. An image that opens a post becomes its hero (`splitLeadImage`). Swap in the API's cover image there once it exists.
+- **Wording:** the UI says "review"; code, routes and the API say `post`.
+- Media types, ratings and likes are planned. Don't show UI for them until the API returns them.

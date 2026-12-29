@@ -9,36 +9,43 @@ import {
 } from "@/features/auth/components/user-menu";
 
 import { Container } from "./container";
+import { MobileNav, MobileNavFallback } from "./mobile-nav";
 import { ThemeToggle } from "./theme-toggle";
+import { Wordmark } from "./wordmark";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <Container className="flex h-16 items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="font-heading text-xl font-semibold tracking-tight"
-        >
-          FastAPI Blog<span className="text-brand">.</span>
+    <header className="sticky top-0 z-50 border-b bg-background/90 backdrop-blur">
+      <Container
+        size="wide"
+        className="flex h-18 items-center justify-between gap-4"
+      >
+        <Link href="/" aria-label="Logs home">
+          <Wordmark />
         </Link>
 
-        <nav className="flex items-center gap-1 text-sm">
-          <Button variant="ghost" asChild>
-            <Link href="/">Home</Link>
+        <nav aria-label="Main" className="flex items-center gap-1.5">
+          <Button variant="ghost" asChild className="hidden md:inline-flex">
+            <Link href="/">Reviews</Link>
           </Button>
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="hidden md:inline-flex">
             <Link href="/users">Authors</Link>
           </Button>
-          <Button asChild className="ml-1">
+          <Button asChild className="md:mx-1.5">
             <Link href="/posts/new">
               <PenLineIcon data-icon="inline-start" />
-              Write
+              <span>
+                Write<span className="hidden sm:inline"> a review</span>
+              </span>
             </Link>
           </Button>
           <Suspense fallback={<UserMenuSkeleton />}>
             <UserMenu />
           </Suspense>
           <ThemeToggle />
+          <Suspense fallback={<MobileNavFallback />}>
+            <MobileNav />
+          </Suspense>
         </nav>
       </Container>
     </header>

@@ -8,25 +8,23 @@ import { UserAvatar } from "./user-avatar";
 export function AuthorByline({
   author,
   date,
-  size = "sm",
 }: {
   author: User;
   date: string;
-  size?: "sm" | "default";
 }) {
   return (
-    <div className="flex items-center gap-2.5 text-sm">
+    <div className="flex max-w-full min-w-0 items-center gap-3 text-sm">
       <Link
         href={`/users/${author.id}`}
-        className="flex items-center gap-2.5 font-medium hover:text-brand"
+        className="flex min-w-0 items-center gap-2.5 rounded-sm font-medium outline-none hover:text-brand-strong focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <UserAvatar user={author} size={size} />
-        {author.username}
+        <UserAvatar user={author} />
+        <span className="truncate">{author.username}</span>
       </Link>
-      <span aria-hidden className="text-muted-foreground">
-        ·
-      </span>
-      <time dateTime={date} className="text-muted-foreground">
+      <time
+        dateTime={date}
+        className="shrink-0 border-l pl-3 text-muted-foreground"
+      >
         {formatDate(date)}
       </time>
     </div>

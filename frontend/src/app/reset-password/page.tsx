@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
+import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import {
   ResetPasswordForm,
@@ -14,7 +15,7 @@ export default function ResetPasswordPage({
   searchParams,
 }: PageProps<"/reset-password">) {
   return (
-    <>
+    <Container>
       <PageHeader
         title="Reset password"
         description="Choose a new password for your account."
@@ -27,6 +28,6 @@ export default function ResetPasswordPage({
           />
         ))}
       </Suspense>
-    </>
+    </Container>
   );
 }

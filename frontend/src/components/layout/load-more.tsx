@@ -18,13 +18,13 @@ export function LoadMore({
   error?: { message: string } | null;
 }) {
   return (
-    <div className="mt-4 flex flex-col items-center gap-2 border-t pt-8">
+    <div className="mt-12 flex flex-col items-center gap-3">
       {error && (
         <p className="text-sm text-destructive">
           Couldn&apos;t load more: {error.message}
         </p>
       )}
-      <Button variant="outline" onClick={onLoadMore} disabled={isLoading}>
+      <Button variant="outline" size="lg" onClick={onLoadMore} disabled={isLoading}>
         {isLoading && <Loader2Icon className="animate-spin" />}
         {isLoading ? "Loading…" : error ? "Try again" : "Load more"}
       </Button>

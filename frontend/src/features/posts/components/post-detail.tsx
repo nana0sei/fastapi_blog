@@ -17,11 +17,11 @@ export function PostDetail({ id }: { id: number }) {
   if (error?.status === 404) {
     return (
       <EmptyState
-        title="Post not found"
+        title="Review not found"
         description="It may have been removed, or the link is wrong."
         action={
           <Button asChild variant="outline">
-            <Link href="/">Back to all posts</Link>
+            <Link href="/">Back to all reviews</Link>
           </Button>
         }
       />
@@ -31,7 +31,7 @@ export function PostDetail({ id }: { id: number }) {
   if (error) {
     return (
       <ErrorState
-        title="Couldn't load this post"
+        title="Couldn't load this review"
         message={error.message}
         onRetry={() => refetch()}
       />

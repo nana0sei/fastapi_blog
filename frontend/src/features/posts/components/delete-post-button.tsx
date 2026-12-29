@@ -18,12 +18,12 @@ export function DeletePostButton({ post }: { post: Post }) {
 
   return (
     <ConfirmDeleteButton
-      title="Delete this post?"
+      title="Delete this review?"
       description={`“${post.title}” will be permanently removed. This can’t be undone.`}
       onConfirm={() =>
         deletePost.mutateAsync(post, {
           onSuccess: () => {
-            toast.success("Post deleted");
+            toast.success("Review deleted");
             startTransition(() => {
               startProgress();
               router.push("/");
@@ -41,11 +41,11 @@ export function DeletePostButton({ post }: { post: Post }) {
 function deleteErrorMessage(error: ApiError) {
   switch (error.status) {
     case 401:
-      return "Your session has expired. Sign in again to delete this post.";
+      return "Your session has expired. Sign in again to delete this review.";
     case 403:
-      return "You can only delete your own posts.";
+      return "You can only delete your own reviews.";
     case 404:
-      return "This post was already deleted.";
+      return "This review was already deleted.";
     default:
       return error.message;
   }

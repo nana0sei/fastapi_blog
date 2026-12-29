@@ -19,7 +19,8 @@ export const postKeys = {
   detail: (id: number) => [...postKeys.all, "detail", id] as const,
 };
 
-export const POSTS_PAGE_SIZE = 10;
+/** Fills whole rows of the 1, 2 and 3 column grids */
+export const POSTS_PAGE_SIZE = 12;
 
 /** The feed, a page at a time (the backend already sorts newest first) */
 export function usePosts() {

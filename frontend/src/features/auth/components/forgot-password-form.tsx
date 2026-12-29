@@ -45,7 +45,7 @@ export function ForgotPasswordForm() {
 
   if (forgotPassword.isSuccess) {
     return (
-      <div className="rounded-xl border p-6">
+      <div className="rounded-xl bg-accent p-6">
         <h2 className="font-heading text-2xl font-semibold">
           Check your inbox
         </h2>

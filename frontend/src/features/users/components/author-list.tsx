@@ -7,10 +7,11 @@ import { EmptyState } from "@/components/layout/empty-state";
 import { ErrorState } from "@/components/layout/error-state";
 import { Pagination } from "@/components/layout/pagination";
 import { Button } from "@/components/ui/button";
+import { AuthButton } from "@/features/auth/components/auth-dialog";
 import { cn, parseSkip } from "@/lib/utils";
 
 import { USERS_PAGE_SIZE, useUsers } from "../hooks";
-import { UserListItem, UserListSkeleton } from "./user-list-item";
+import { USER_GRID, UserListItem, UserListSkeleton } from "./user-list-item";
 
 /** The page lives in the URL (`/users?skip=10`) so back/forward and links work */
 export function AuthorList() {
@@ -34,11 +35,9 @@ export function AuthorList() {
     return (
       <EmptyState
         title="No authors yet"
-        description="Create the first author so they can start writing."
+        description="Create the first account and start writing reviews."
         action={
-          <Button asChild>
-            <Link href="/users/new">Add an author</Link>
-          </Button>
+          <AuthButton mode="sign-up">Add an author</AuthButton>
         }
       />
     );
@@ -64,7 +63,8 @@ export function AuthorList() {
       <ul
         aria-busy={isPlaceholderData}
         className={cn(
-          "divide-y transition-opacity",
+          USER_GRID,
+          "transition-opacity",
           isPlaceholderData && "opacity-60",
         )}
       >
@@ -77,7 +77,7 @@ export function AuthorList() {
         limit={USERS_PAGE_SIZE}
         total={data.total}
         hrefForSkip={(next) => (next === 0 ? "/users" : `/users?skip=${next}`)}
-        className="mt-6 border-t pt-6"
+        className="mt-12"
       />
     </div>
   );

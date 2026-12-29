@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition } from "react";
+import { startTransition, useId } from "react";
 import { useRouter } from "next/navigation";
 import { Link } from "react-transition-progress/next";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,7 +26,23 @@ function safeNext(next: string | undefined) {
   return next && /^\/(?![/\\])/.test(next) ? next : "/";
 }
 
-export function LoginForm({ next }: { next?: string }) {
+/**
+ * On `/login` it goes to `next` when done. In the auth dialog the callbacks
+ * replace that navigation.
+ */
+export function LoginForm({
+  next,
+  onSignedIn,
+  onSignUp,
+  onForgotPassword,
+}: {
+  next?: string;
+  onSignedIn?: () => void;
+  onSignUp?: () => void;
+  onForgotPassword?: () => void;
+}) {
+  // Next keeps visited pages mounted but hidden, so fixed ids could clash with the dialog's
+  const id = useId();
   const router = useRouter();
   const startProgress = useProgress();
   const login = useLogin();
@@ -40,6 +56,10 @@ export function LoginForm({ next }: { next?: string }) {
     login.mutate(values, {
       onSuccess: (user) => {
         toast.success(`Welcome back, ${user.username}!`);
+        if (onSignedIn) {
+          onSignedIn();
+          return;
+        }
         startTransition(() => {
           startProgress();
           router.push(safeNext(next));
@@ -66,10 +86,10 @@ export function LoginForm({ next }: { next?: string }) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="login-email">Email</FieldLabel>
+              <FieldLabel htmlFor={`${id}-email`}>Email</FieldLabel>
               <Input
                 {...field}
-                id="login-email"
+                id={`${id}-email`}
                 type="email"
                 autoComplete="email"
                 autoFocus
@@ -85,9 +105,10 @@ export function LoginForm({ next }: { next?: string }) {
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <div className="flex items-center justify-between gap-4">
-                <FieldLabel htmlFor="login-password">Password</FieldLabel>
+                <FieldLabel htmlFor={`${id}-password`}>Password</FieldLabel>
                 <Link
                   href="/forgot-password"
+                  onClick={onForgotPassword}
                   className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Forgot password?
@@ -95,7 +116,7 @@ export function LoginForm({ next }: { next?: string }) {
               </div>
               <Input
                 {...field}
-                id="login-password"
+                id={`${id}-password`}
                 type="password"
                 autoComplete="current-password"
                 aria-invalid={fieldState.invalid}
@@ -110,9 +131,19 @@ export function LoginForm({ next }: { next?: string }) {
           </Button>
           <FieldDescription className="text-center">
             New here?{" "}
-            <Link href="/users/new" className="underline underline-offset-4">
-              Create an account
-            </Link>
+            {onSignUp ? (
+              <button
+                type="button"
+                onClick={onSignUp}
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                Create an account
+              </button>
+            ) : (
+              <Link href="/users/new" className="underline underline-offset-4">
+                Create an account
+              </Link>
+            )}
           </FieldDescription>
         </Field>
       </FieldGroup>

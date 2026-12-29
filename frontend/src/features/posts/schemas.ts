@@ -5,7 +5,7 @@ export const postFormSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(1, "Give your post a title.")
+    .min(1, "Give your review a title.")
     .max(255, "Keep the title under 255 characters."),
   content: z.string().trim().min(1, "Write something before publishing."),
 });

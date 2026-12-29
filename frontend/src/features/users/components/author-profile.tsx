@@ -7,7 +7,6 @@ import { EmptyState } from "@/components/layout/empty-state";
 import { ErrorState } from "@/components/layout/error-state";
 import { LoadMore } from "@/components/layout/load-more";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/features/auth/hooks";
 import {
@@ -50,11 +49,10 @@ export function AuthorProfile({ id }: { id: number }) {
 
   return (
     <div>
-      <title>{`${user.username} · FastAPI Blog`}</title>
+      <title>{`${user.username} · Logs`}</title>
       <AuthorHeader user={user} />
-      <Separator className="my-10" />
-      <h2 className="mb-6 text-sm font-medium tracking-wide text-muted-foreground uppercase">
-        Posts by {user.username}
+      <h2 className="mt-14 mb-6 font-heading text-2xl font-semibold wrap-anywhere">
+        Reviews by {user.username}
       </h2>
       <AuthorPosts user={user} />
     </div>
@@ -66,17 +64,17 @@ function AuthorHeader({ user }: { user: User }) {
   const isSelf = me?.id === user.id;
 
   return (
-    <header className="flex items-center gap-5">
-      <UserAvatar user={user} className="size-20 text-2xl" />
+    <header className="flex flex-wrap items-center gap-6 rounded-xl bg-accent p-6 md:p-10">
+      <UserAvatar user={user} className="size-24 text-3xl" />
       <div className="min-w-0">
-        <h1 className="font-heading text-4xl font-semibold tracking-tight">
+        <h1 className="font-heading text-4xl font-medium tracking-tight wrap-anywhere md:text-5xl">
           {user.username}
         </h1>
         {isSelf && (
           <>
             <p className="mt-1 truncate text-muted-foreground">{me.email}</p>
-            <div className="mt-3 -ml-2.5 flex items-center gap-1">
-              <Button asChild variant="ghost" size="sm">
+            <div className="mt-4 flex items-center gap-1">
+              <Button asChild variant="outline" size="sm">
                 <Link href="/profile/edit">
                   <PencilIcon />
                   Edit profile
@@ -104,13 +102,13 @@ function AuthorPosts({ user }: { user: User }) {
     isFetchNextPageError,
   } = useUserPosts(user.id);
 
-  if (isPending) return <PostListSkeleton count={2} />;
+  if (isPending) return <PostListSkeleton count={3} />;
 
   // A failed "load more" keeps the pages already shown
   if (error && !isFetchNextPageError) {
     return (
       <ErrorState
-        title="Couldn't load posts"
+        title="Couldn't load reviews"
         message={error.message}
         onRetry={() => refetch()}
       />
@@ -120,12 +118,12 @@ function AuthorPosts({ user }: { user: User }) {
   if (posts.length === 0) {
     return (
       <EmptyState
-        title="No posts yet"
+        title="No reviews yet"
         description={`${user.username} hasn't published anything.`}
         action={
           me?.id === user.id && (
             <Button asChild>
-              <Link href="/posts/new">Write your first post</Link>
+              <Link href="/posts/new">Write your first review</Link>
             </Button>
           )
         }
@@ -147,18 +145,11 @@ function AuthorPosts({ user }: { user: User }) {
   );
 }
 
-function AuthorProfileSkeleton() {
+export function AuthorProfileSkeleton() {
   return (
     <div aria-busy>
-      <div className="flex items-center gap-5">
-        <Skeleton className="size-20 rounded-full" />
-        <div className="space-y-2">
-          <Skeleton className="h-9 w-48" />
-          <Skeleton className="h-4 w-56" />
-        </div>
-      </div>
-      <Separator className="my-10" />
-      <PostListSkeleton count={2} />
+      <Skeleton className="mb-14 h-44 w-full rounded-xl" />
+      <PostListSkeleton count={3} />
     </div>
   );
 }

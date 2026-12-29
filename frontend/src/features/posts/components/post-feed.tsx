@@ -28,7 +28,7 @@ export function PostFeed() {
   if (error && !isFetchNextPageError) {
     return (
       <ErrorState
-        title="Couldn't load posts"
+        title="Couldn't load reviews"
         message={error.message}
         onRetry={() => refetch()}
       />
@@ -39,10 +39,10 @@ export function PostFeed() {
     return (
       <EmptyState
         title="Nothing here yet"
-        description="Be the first to publish something."
+        description="Be the first to share a review."
         action={
           <Button asChild>
-            <Link href="/posts/new">Write a post</Link>
+            <Link href="/posts/new">Write a review</Link>
           </Button>
         }
       />

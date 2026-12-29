@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AuthButton } from "@/features/auth/components/auth-dialog";
 import { useCurrentUser } from "@/features/auth/hooks";
 import { UserAvatar } from "@/features/users/components/user-avatar";
 import type { ApiError } from "@/lib/entities/api-error";
@@ -52,21 +53,16 @@ export function PostForm({ post }: { post?: Post }) {
   }
 
   if (!me) {
-    const next = post ? `/posts/${post.id}/edit` : "/posts/new";
     return (
       <EmptyState
-        title={post ? "Sign in to edit this post" : "Sign in to write a post"}
-        description="You need an account to publish on the blog."
+        title={post ? "Sign in to edit this review" : "Sign in to write a review"}
+        description="You need an account to publish on Logs."
         action={
           <div className="flex flex-wrap justify-center gap-2">
-            <Button asChild>
-              <Link href={`/login?next=${encodeURIComponent(next)}`}>
-                Sign in
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/users/new">Create an account</Link>
-            </Button>
+            <AuthButton mode="sign-in">Sign in</AuthButton>
+            <AuthButton mode="sign-up" variant="outline">
+              Create an account
+            </AuthButton>
           </div>
         }
       />
@@ -76,11 +72,11 @@ export function PostForm({ post }: { post?: Post }) {
   if (post && post.user_id !== me.id) {
     return (
       <EmptyState
-        title="You can only edit your own posts"
-        description={`This post belongs to ${post.author.username}.`}
+        title="You can only edit your own reviews"
+        description={`This review belongs to ${post.author.username}.`}
         action={
           <Button asChild variant="outline">
-            <Link href={`/posts/${post.id}`}>Back to the post</Link>
+            <Link href={`/posts/${post.id}`}>Back to the review</Link>
           </Button>
         }
       />
@@ -108,7 +104,7 @@ function PostFormFields({ me, post }: { me: UserPrivate; post?: Post }) {
   function onSubmit(payload: PostFormValues) {
     const callbacks = {
       onSuccess: (saved: Post) => {
-        toast.success(post ? "Changes saved" : "Post published");
+        toast.success(post ? "Changes saved" : "Review published");
         startTransition(() => {
           startProgress();
           router.push(`/posts/${saved.id}`);
@@ -132,7 +128,7 @@ function PostFormFields({ me, post }: { me: UserPrivate; post?: Post }) {
         }
         toast.error(
           error.status === 403
-            ? "You can only edit your own posts."
+            ? "You can only edit your own reviews."
             : error.message,
         );
       },
@@ -164,8 +160,8 @@ function PostFormFields({ me, post }: { me: UserPrivate; post?: Post }) {
               <Input
                 {...field}
                 id="post-title"
-                placeholder="A headline worth reading"
-                className="h-12 font-heading text-xl md:text-2xl"
+                placeholder="What did you think, in one line?"
+                className="h-14 font-heading text-xl md:text-2xl"
                 aria-invalid={fieldState.invalid}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -177,13 +173,13 @@ function PostFormFields({ me, post }: { me: UserPrivate; post?: Post }) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="post-content">Story</FieldLabel>
+              <FieldLabel htmlFor="post-content">Your review</FieldLabel>
               <MarkdownEditor
                 id="post-content"
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
-                placeholder="Tell your story…"
+                placeholder="What worked, what didn’t, and who is it for?"
                 invalid={fieldState.invalid}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -214,7 +210,7 @@ function PostFormFields({ me, post }: { me: UserPrivate; post?: Post }) {
 export function PostFormSkeleton() {
   return (
     <div aria-busy className="space-y-7">
-      {["h-12 w-full", "h-96 w-full"].map((size) => (
+      {["h-14 w-full", "h-96 w-full"].map((size) => (
         <div key={size} className="space-y-3">
           <Skeleton className="h-4 w-16" />
           <Skeleton className={size} />

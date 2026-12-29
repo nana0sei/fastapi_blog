@@ -4,9 +4,9 @@ import { Link } from "react-transition-progress/next";
 
 import { EmptyState } from "@/components/layout/empty-state";
 import { ErrorState } from "@/components/layout/error-state";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AuthButton } from "@/features/auth/components/auth-dialog";
 import { ChangePasswordForm } from "@/features/auth/components/change-password-form";
 import { useCurrentUser } from "@/features/auth/hooks";
 
@@ -41,11 +41,7 @@ export function ProfileEditor() {
         title="Sign in to edit your profile"
         description="You need to be signed in to make changes."
         action={
-          <Button asChild>
-            <Link href={`/login?next=${encodeURIComponent("/profile/edit")}`}>
-              Sign in
-            </Link>
-          </Button>
+          <AuthButton mode="sign-in">Sign in</AuthButton>
         }
       />
     );
@@ -53,7 +49,7 @@ export function ProfileEditor() {
 
   return (
     <div>
-      <title>{`Edit ${me.username} · FastAPI Blog`}</title>
+      <title>{`Edit ${me.username} · Logs`}</title>
 
       <div className="mb-8 flex items-center gap-4">
         <UserAvatar user={me} className="size-20 text-2xl" />
@@ -96,7 +92,7 @@ export function ProfileEditor() {
         <div className="min-w-0">
           <h2 className="font-medium">Delete account</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Permanently removes your profile and every post you&rsquo;ve
+            Permanently removes your profile and every review you&rsquo;ve
             written.
           </p>
         </div>

@@ -35,7 +35,7 @@ export const userKeys = {
 };
 
 /** Fixed page size for the authors list; pagination only moves `skip` */
-export const USERS_PAGE_SIZE = 10;
+export const USERS_PAGE_SIZE = 12;
 
 export function useUsers(skip: number) {
   return useQuery({
