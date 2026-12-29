@@ -9,6 +9,8 @@ export interface Post {
   /** ISO 8601 datetime string */
   date_posted: string;
   author: User;
+  /** Number of likes */
+  likes: number;
 }
 
 /**

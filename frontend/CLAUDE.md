@@ -91,4 +91,5 @@ Airy and card-led: white pages, Cabin for everything (`font-sans`, `font-heading
 - **Width:** the root layout sets none. Each page wraps its content in `<Container size>`: `narrow` (forms, default), `article` (a review), `wide` (grids).
 - **Covers:** `PostCover` shows the first markdown image or a designed cover from the title. An image that opens a post becomes its hero (`splitLeadImage`). Swap in the API's cover image there once it exists.
 - **Wording:** the UI says "review"; code, routes and the API say `post`.
-- Media types, ratings and likes are planned. Don't show UI for them until the API returns them.
+- Likes are read-only for now: `LikeCount` shows `post.likes`. Don't add a like button until the API has an endpoint for it.
+- Media types and ratings are planned. Don't show UI for them until the API returns them.

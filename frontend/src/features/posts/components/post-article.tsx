@@ -13,6 +13,7 @@ import type { Post } from "@/lib/entities/post";
 
 import { readingMinutes, splitLeadImage, type MarkdownImage } from "../utils";
 import { DeletePostButton } from "./delete-post-button";
+import { LikeCount } from "./like-count";
 
 export function BackToPosts() {
   return (
@@ -43,6 +44,7 @@ export function PostArticle({ post }: { post: Post }) {
           <span className="border-l pl-3 text-sm text-muted-foreground">
             {readingMinutes(post.content)} min read
           </span>
+          <LikeCount likes={post.likes} className="border-l pl-3" />
         </div>
         <OwnerActions post={post} />
       </header>

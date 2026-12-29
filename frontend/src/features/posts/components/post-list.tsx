@@ -6,6 +6,7 @@ import type { Post } from "@/lib/entities/post";
 import { formatDate } from "@/lib/utils";
 
 import { markdownToPlainText } from "../utils";
+import { LikeCount } from "./like-count";
 import { PostCover } from "./post-cover";
 
 const GRID = "grid gap-7 sm:grid-cols-2 lg:grid-cols-3";
@@ -38,7 +39,7 @@ export function PostCard({
         <p className="mt-2 mb-6 line-clamp-3 leading-relaxed wrap-anywhere text-muted-foreground">
           {markdownToPlainText(post.content)}
         </p>
-        <div className="mt-auto">
+        <div className="mt-auto flex items-center justify-between gap-3">
           {showAuthor ? (
             <AuthorByline author={post.author} date={post.date_posted} />
           ) : (
@@ -49,6 +50,7 @@ export function PostCard({
               {formatDate(post.date_posted)}
             </time>
           )}
+          <LikeCount likes={post.likes} />
         </div>
       </div>
     </article>

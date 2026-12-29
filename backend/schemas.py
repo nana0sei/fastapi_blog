@@ -55,6 +55,7 @@ class PostResponse(PostBase):
     user_id: int
     date_posted: datetime
     author: UserPublic
+    likes: int
 
 
 class PaginatedPostResponse(BaseModel):
